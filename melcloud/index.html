@@ -193,7 +193,7 @@ body{font-family:'Barlow',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Aria
 .test-sonuc.show{display:block}
 
 /* ══ Toast ══ */
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:200;max-width:90%;text-align:center;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:400;max-width:90%;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:#c62828}.toast.ok{background:#2e7d32}
 
@@ -202,6 +202,77 @@ body{font-family:'Barlow',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Aria
 .setup .k{background:#fff;margin:14px;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .setup h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;margin-bottom:8px}
 .setup ol{padding-left:18px;font-size:13px;color:#374151;line-height:1.7}
+
+
+/* ══ Evler ve cihazlar ══ */
+.ev{position:fixed;inset:0;max-width:430px;margin:0 auto;background:var(--bg);z-index:250;overflow-y:auto;padding-bottom:40px}
+.ev-top{padding:50px 14px 14px}
+.ev-sec{display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;text-align:left;padding:2px 4px;border-radius:12px;color:#fff;min-width:0}
+.ev-sec:active{background:rgba(255,255,255,.1)}
+.ev-ikon{font-size:26px;width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ev-sec .name{font-family:'Barlow Condensed',Arial,sans-serif;font-size:21px;font-weight:800;line-height:1.05;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-sec .model{color:rgba(255,255,255,.7);font-size:12px;font-weight:500;margin-top:2px}
+.ev-ok{opacity:.7;font-size:12px;margin-left:2px}
+.ev-ust-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#fff;font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ev-ust-btn:active{background:rgba(0,0,0,.35)}
+.ev-ozet{background:linear-gradient(150deg,#d80018 0%,#9a0012 100%);padding:0 14px 18px;display:flex;gap:8px}
+.ev-ozet .o{flex:1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;color:#fff}
+.ev-ozet .o b{display:block;font-size:22px;font-weight:600;line-height:1.1}
+.ev-ozet .o span{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.7}
+.ev-hizli{display:flex;gap:8px;padding:14px 14px 4px;overflow-x:auto}
+.ev-chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05);font-family:'Barlow',sans-serif}
+.ev-chip:active{transform:scale(.96)}
+.ev-chip.aktif{background:#111827;color:#fff;border-color:#111827}
+.ev-baslik{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.8px;padding:14px 18px 6px}
+.ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px}
+.kart{position:relative;background:#fff;border-radius:20px;padding:14px 13px 12px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid var(--border);cursor:pointer;transition:transform .12s;min-height:150px;display:flex;flex-direction:column;overflow:hidden}
+.kart:active{transform:scale(.97)}
+.kart::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--km,transparent);opacity:.9}
+.kart-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.kart-ad{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--text);line-height:1.15;word-break:break-word}
+.kart-model{font-size:10px;color:var(--sub);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-top:1px}
+.kart-guc{width:34px;height:34px;border-radius:50%;border:none;flex-shrink:0;background:#f1f3f5;color:#9ca3af;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.kart-guc svg{width:17px;height:17px}
+.kart-guc.on{background:linear-gradient(145deg,#388e3c,#4caf50);color:#fff;box-shadow:0 0 0 4px rgba(76,175,80,.16)}
+.kart-guc:disabled{opacity:.35}
+.kart-oda{font-size:34px;font-weight:300;color:var(--text);letter-spacing:-1px;margin-top:10px;line-height:1}
+.kart-oda sup{font-size:15px;color:var(--sub);font-weight:400;margin-left:1px}
+.kart-etk{font-size:10px;font-weight:700;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;margin-top:2px}
+.kart-mod{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+.kart-durum{font-size:11px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:5px;margin-top:3px}
+.nokta{width:7px;height:7px;border-radius:50%;background:#d1d5db;flex-shrink:0}
+.nokta.ok{background:#22c55e;box-shadow:0 0 6px #22c55e88}.nokta.cal{background:#22c55e;animation:nabiz 1.6s infinite}
+.nokta.err{background:#ef4444}.nokta.warn{background:#f59e0b}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 #22c55e88}70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+.kart.kapali .kart-oda,.kart.kapali .kart-mod{color:#9ca3af!important}
+.kart.yok{opacity:.6}
+.kart-hata{position:absolute;right:10px;bottom:10px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;border-radius:8px;padding:2px 6px}
+.kart-ekle{border:2px dashed #cbd5e1;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--sub);font-weight:700;font-size:14px;gap:6px;text-align:center}
+.kart-ekle .arti{font-size:30px;font-weight:300;line-height:1;color:var(--red)}
+.ev-duzen .kart:not(.kart-ekle){animation:titre .35s infinite alternate}
+@keyframes titre{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+.kart-duz{position:absolute;inset:0;background:rgba(17,24,39,.04);display:none;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#111827}
+.ev-duzen .kart-duz{display:flex}
+.ev-duzen .kart-guc{visibility:hidden}
+.ev-bos{text-align:center;padding:36px 24px 10px;color:var(--sub);font-size:14px;line-height:1.6}
+.ev-bos b{display:block;font-size:44px;margin-bottom:6px}
+.sat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;background:#fff}
+.sat:active{background:#f8fafc}
+.sat.sec{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,24,.1)}
+.sat .ik{font-size:24px;width:42px;height:42px;border-radius:13px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sat .t{flex:1;min-width:0}.sat .t b{display:block;font-size:15px;color:var(--text)}.sat .t span{font-size:12px;color:var(--sub)}
+.sat .sag{color:var(--sub);font-size:18px}
+.ikonlar{display:flex;flex-wrap:wrap;gap:8px}
+.ikonlar button{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--border);background:#f8fafc;font-size:22px;cursor:pointer}
+.ikonlar button.sec{border-color:var(--red);background:#fff0f0}
+.menu-sat{display:flex;align-items:center;gap:12px;width:100%;padding:14px 6px;border:none;border-bottom:1px solid var(--border);background:none;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;font-family:'Barlow',sans-serif}
+.menu-sat:last-child{border-bottom:none}.menu-sat .i{width:26px;text-align:center;font-size:18px}
+.menu-sat.tehlike{color:#c62828}
+#evSheet{z-index:300}
+.geri-btn{width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.22);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-right:2px;flex-shrink:0;padding-bottom:2px}
+.geri-btn:active{background:rgba(0,0,0,.4)}
+.not2{font-size:12px;color:var(--sub);line-height:1.5;margin-top:6px}
+.adimlar{padding-left:18px;font-size:13px;color:#374151;line-height:1.7;margin:4px 0 2px}
 
 /* ══ Bottom nav ══ */
 .bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:linear-gradient(180deg,#a80013 0%,#8c0010 100%);display:flex;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -4px 20px rgba(0,0,0,.3);z-index:60}
@@ -215,27 +286,32 @@ body{font-family:'Barlow',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Aria
 <body>
 
 <!-- ══ KURULUM (bağlantı bilgisi yoksa) ══ -->
-<div class="setup gizli" id="setup">
-  <div class="topbar" style="position:static"><div class="brand-txt"><div class="name">Klima Kurulumu</div><div class="model">MelCloud</div></div></div>
-  <div class="k">
-    <h2>Cihaza bağlan</h2>
-    <ol>
-      <li>Modülü klimaya tak. Telefonunun WiFi listesinde <b>MelCloud</b> ağı görünür.</li>
-      <li>O ağa bağlan; açılan sayfada ev WiFi'ni ve klima modelini gir.</li>
-      <li>Kurulum sonunda verilen <b>linki</b> aç — bu sayfa kendiliğinden bağlanır.</li>
-    </ol>
+<!-- ══ EVLER VE CİHAZLAR ══ -->
+<div class="ev gizli" id="evKatman">
+  <div class="topbar ev-top">
+    <button class="ev-sec" onclick="evlerAc()">
+      <div class="ev-ikon" id="evIkon">🏠</div>
+      <div style="min-width:0"><div class="name" id="evAd">Evim<span class="ev-ok"> ▾</span></div><div class="model" id="evAlt">—</div></div>
+    </button>
+    <div style="display:flex;gap:8px">
+      <button class="ev-ust-btn" onclick="cihazEkleAc()" aria-label="Cihaz ekle">+</button>
+      <button class="ev-ust-btn" onclick="evMenu()" aria-label="Menü">⋯</button>
+    </div>
   </div>
-  <div class="k">
-    <h2>Link veya kod ile bağlan</h2>
-    <textarea class="inp" id="setupKod" rows="3" placeholder="Bağlantı linkini veya kodunu buraya yapıştır"></textarea>
-    <button class="btn" onclick="kodIleBaglan()">Bağlan</button>
-    <p class="not" id="setupHata"></p>
-  </div>
+  <div class="ev-ozet" id="evOzet"></div>
+  <div class="ev-hizli" id="evHizli"></div>
+  <div class="ev-baslik" id="evGridBaslik">Cihazlar</div>
+  <div class="ev-grid" id="evGrid"></div>
+</div>
+
+<div class="modal-bg" id="evSheet" onclick="if(event.target===this)sheetKapat()">
+  <div class="modal"><div class="modal-title" id="evSheetBaslik"></div><div id="evSheetIc"></div></div>
 </div>
 
 <!-- ══ TOPBAR ══ -->
 <div class="topbar">
   <div class="brand">
+    <button class="geri-btn" onclick="eveDon()" aria-label="Evlere dön">‹</button>
     <svg viewBox="-2 -2 64 56" width="42" height="36">
       <polygon points="30,33 39,17 30,1 21,17" fill="white"/>
       <polygon points="30,33 11,33 2,50 21,50" fill="white"/>
@@ -513,36 +589,89 @@ body{font-family:'Barlow',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Aria
 
 <script>
 // ══════════════════════════════════════════════════════════════════════════
-//  Bağlantı bilgisi: kurulumda verilen link (#k=...) veya yapıştırılan kod.
+//  Evler ve cihazlar. Hepsi bu telefonda (localStorage) ve adres çubuğunda
+//  (#a=...) tutulur; ana ekrana eklenen kısayol da her şeyi yanında taşır.
 //  Hiçbir adres/kimlik bu dosyaya gömülü değildir.
+//  Linkler: #k=<cihaz>  (kurulum / tek cihaz paylaşımı)
+//           #ev=<ev>    (bir evi tüm cihazlarıyla paylaşma)
+//           #d=<id>     (bu cihazın ekranını aç)
 // ══════════════════════════════════════════════════════════════════════════
-const CFG_KEY='melcloud_cfg', CAPS_KEY='melcloud_caps';
+const CFG_KEY='melcloud_cfg', EV_KEY='melcloud_evler', VARS_WS='wss://broker.hivemq.com:8884/mqtt';
+const EV_IKON=['🏠','🏡','🏢','🏬','🏖️','🏔️','🌲','🏫'];
 function kodCoz(k){k=k.trim().replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return JSON.parse(decodeURIComponent(escape(atob(k))));}
-function kodUret(c){const o={i:c.i,w:c.w,m:c.m};if(c.u){o.u=c.u;o.p=c.p}return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function cfgOku(){
-  const m=location.hash.match(/[#&]k=([^&]+)/);
-  if(m){try{const c=kodCoz(m[1]);if(c.i&&c.w){localStorage.setItem(CFG_KEY,JSON.stringify(c));return c;}}catch(e){}}
-  try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null');}catch(e){return null;}
+function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function kodUret(c){const o={i:c.i,w:c.w,m:c.m};if(c.u){o.u=c.u;o.p=c.p}return b64(o);}
+function hashParam(n){const m=location.hash.match(new RegExp('[#&]'+n+'=([^&]+)'));return m?m[1]:null;}
+function yeniId(){return Math.random().toString(36).slice(2,8);}
+function evPaket(evler){return evler.map(e=>({n:e.ad,c:e.ikon,d:e.cihazlar.map(c=>{const o={i:c.i};if(c.ad)o.a=c.ad;if(c.m)o.m=c.m;if(c.w&&c.w!==VARS_WS)o.w=c.w;if(c.u){o.u=c.u;o.p=c.p;}return o;})}));}
+function paketAc(p){return (p||[]).map(e=>({id:yeniId(),ad:e.n||'Evim',ikon:e.c||'🏠',cihazlar:(e.d||[]).filter(c=>c.i).map(c=>({i:c.i,ad:c.a||'',m:c.m||'',w:c.w||VARS_WS,u:c.u,p:c.p}))}));}
+
+let D=null; try{D=JSON.parse(localStorage.getItem(EV_KEY)||'null');}catch(e){}
+let acikCihaz=null, acilisNotu='';
+function evBul(id){return D.evler.find(e=>e.id===id);}
+function cihazBul(i){for(const e of D.evler){const c=e.cihazlar.find(c=>c.i===i);if(c)return {ev:e,c};}return null;}
+function aktifEv(){return evBul(D.aktif)||D.evler[0];}
+function adresGuncelle(){
+  const p=[];if(acikCihaz)p.push('d='+acikCihaz.i);
+  p.push('a='+b64(evPaket(D.evler)));
+  history.replaceState(null,'',location.pathname+'#'+p.join('&'));
 }
-function kodIleBaglan(){
-  let v=document.getElementById('setupKod').value.trim();
-  const m=v.match(/k=([^&\s]+)/); if(m)v=m[1];
-  try{const c=kodCoz(v);if(!c.i||!c.w)throw 0;localStorage.setItem(CFG_KEY,JSON.stringify(c));location.hash='k='+kodUret(c);location.reload();}
-  catch(e){document.getElementById('setupHata').textContent='Kod çözülemedi. Linkin tamamını kopyaladığından emin ol.';}
+function evKaydet(){localStorage.setItem(EV_KEY,JSON.stringify(D));adresGuncelle();}
+function cihazEkle(c,evId,ad){                 // zaten varsa yalnızca bağlantı bilgisini tazeler
+  const v=cihazBul(c.i);
+  if(v){if(c.w)v.c.w=c.w;if(c.u){v.c.u=c.u;v.c.p=c.p;}if(c.m&&!v.c.m)v.c.m=c.m;if(ad)v.c.ad=ad;return {yeni:false,ev:v.ev};}
+  const ev=evBul(evId)||aktifEv();
+  ev.cihazlar.push({i:c.i,w:c.w||VARS_WS,m:c.m||'',u:c.u,p:c.p,ad:ad||''});
+  return {yeni:true,ev};
 }
-function linkPaylas(){
-  const l=location.origin+location.pathname+'#k='+kodUret(cfg);
+function evBirlestir(evler){
+  let n=0;
+  evler.forEach(y=>{
+    let ev=D.evler.find(e=>e.ad===y.ad);
+    if(!ev){ev={id:yeniId(),ad:y.ad,ikon:y.ikon,cihazlar:[]};D.evler.push(ev);}
+    y.cihazlar.forEach(c=>{if(cihazEkle(c,ev.id,c.ad).yeni)n++;});
+  });
+  return n;
+}
+function baslangic(){
+  const a=hashParam('a');
+  if(!D&&a){try{D={evler:paketAc(kodCoz(a)),aktif:null};}catch(e){}}
+  if(!D){                                       // ilk açılış: eski tek cihaz kaydını taşı
+    D={evler:[],aktif:null};
+    try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');
+        if(c&&c.i&&c.w)D.evler.push({id:yeniId(),ad:'Evim',ikon:'🏠',cihazlar:[{i:c.i,w:c.w,m:c.m||'',u:c.u,p:c.p,ad:''}]});}catch(e){}
+  }
+  const ep=hashParam('ev');                     // ev paylaşım linki: boş "Evim" açmadan önce
+  if(ep){try{const y=paketAc(kodCoz(ep));const n=evBirlestir(y);acilisNotu=n?'“'+y[0].ad+'” eklendi ('+n+' cihaz)':'Bu ev zaten ekli';
+               const e=D.evler.find(e=>e.ad===y[0].ad);if(e)D.aktif=e.id;}catch(e){acilisNotu='Paylaşım linki çözülemedi';}}
+  if(!D.evler.length)D.evler.push({id:yeniId(),ad:'Evim',ikon:'🏠',cihazlar:[]});
+  if(!evBul(D.aktif))D.aktif=D.evler[0].id;
+  const k=hashParam('k');let yeniAc=null;
+  if(k){try{const c=kodCoz(k);if(c.i&&c.w){const r=cihazEkle(c,D.aktif);yeniAc=c.i;if(r.yeni)acilisNotu='Cihaz “'+r.ev.ad+'” evine eklendi';}}catch(e){}}
+  const d=yeniAc||hashParam('d'), v=d&&cihazBul(d);
+  if(v){D.aktif=v.ev.id;acikCihaz={i:v.c.i,w:v.c.w,m:v.c.m,u:v.c.u,p:v.c.p,ad:v.c.ad};}
+  localStorage.setItem(EV_KEY,JSON.stringify(D));
+  return acikCihaz;
+}
+function yenidenAc(h){location.href=location.pathname+'?r='+(Date.now()%100000)+'#'+h;}
+function eveDon(){yenidenAc('a='+b64(evPaket(D.evler)));}
+function cihazAc(i){yenidenAc('d='+i+'&a='+b64(evPaket(D.evler)));}
+function paylas(l,uyari){
+  if(uyari&&!confirm(uyari+'\n\nDevam edilsin mi?'))return;
   if(navigator.share)navigator.share({title:'Klima',url:l}).catch(()=>{});
   else if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast('Link kopyalandı','ok'));
   else prompt('Linki kopyala:',l);
 }
+function linkPaylas(){paylas(location.origin+location.pathname+'#k='+kodUret(cfg),'Linki alan kişi bu klimayı kontrol edebilir.');}
 function buTelefondanKaldir(){
-  if(!confirm('Bu telefondaki bağlantı bilgisi silinecek. Tekrar eklemek için link gerekir. Devam?'))return;
-  localStorage.removeItem(CFG_KEY);localStorage.removeItem(CAPS_KEY);location.href=location.pathname;
+  if(!confirm('Bu klima bu telefondan kaldırılacak (cihaz çalışmaya devam eder). Tekrar eklemek için link gerekir. Devam?'))return;
+  const v=cihazBul(cfg.i);if(v)v.ev.cihazlar=v.ev.cihazlar.filter(c=>c.i!==cfg.i);
+  localStorage.setItem(EV_KEY,JSON.stringify(D));localStorage.removeItem(CAPS_KEY);eveDon();
 }
 
-const cfg=cfgOku();
-if(cfg&&!location.hash.includes('k='))history.replaceState(null,'','#k='+kodUret(cfg)); // ana ekrana eklenince de çalışsın
+const cfg=baslangic();
+const CAPS_KEY='melcloud_caps_'+(cfg?cfg.i:'');
+if(cfg)adresGuncelle();
 
 // ── Durum ──
 let ac={power:false,mode:'COOL',setTemp:null,fan:'AUTO',vane:'AUTO',wideVane:'|',roomTemp:null,outTemp:null,humidity:null,sensorTemp:null,
@@ -554,8 +683,7 @@ let logs=[];
 
 // ── MQTT ──
 let client=null, B='';
-if(!cfg){document.getElementById('setup').classList.remove('gizli');}
-else{
+if(cfg){
   B='melcloud/'+cfg.i+'/';
   document.getElementById('sysId').textContent=cfg.i;
   client=mqtt.connect(cfg.w,{clientId:'app_'+Math.random().toString(36).slice(2,10),username:cfg.u||undefined,password:cfg.p||undefined,
@@ -625,7 +753,7 @@ function renderCaps(){
   document.getElementById('secWVane').classList.toggle('gizli',!(caps&&caps.wvane===true));
   document.getElementById('boxIsee').classList.toggle('gizli',!(caps&&caps.isee===true));
   const marka=(caps&&caps.marka)||ac.marka||'Mitsubishi Electric', model=(caps&&caps.model)||ac.model||(cfg&&cfg.m)||'—';
-  document.getElementById('markaTxt').textContent=marka;document.getElementById('modelTxt').textContent=model;
+  document.getElementById('markaTxt').textContent=(cfg&&cfg.ad)||marka;document.getElementById('modelTxt').textContent=(cfg&&cfg.ad)?marka.split(' ')[0]+' · '+model:model;
   const mi=document.getElementById('markaInp'),mo=document.getElementById('modelInp');
   if(document.activeElement!==mi)mi.value=marka;if(document.activeElement!==mo)mo.value=model==='—'?'':model;
   renderOzellikler();
@@ -1029,8 +1157,202 @@ async function sesTest(){
   }catch(x){e.textContent='Hata: '+x.message+' — internet bağlantını kontrol et.';}
 }
 
+
+// ══════════════════════════════════════════════════════════════════════════
+//  Ev ekranı: seçili evin cihaz kartları, evler arası geçiş, düzenleme
+// ══════════════════════════════════════════════════════════════════════════
+const evDurum={}, evIstemci={}, evKilit={};
+let evDuzen=false, evCizT=null;
+const GUC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>';
+const $=id=>document.getElementById(id);
+function sayi1(v){return (Math.round(v*10)/10).toLocaleString('tr-TR');}
+
+function evBaslat(){
+  $('evKatman').classList.remove('gizli');
+  adresGuncelle();
+  evBaglanHepsi();
+  evCiz();
+  if(acilisNotu)setTimeout(()=>toast(acilisNotu,'ok'),300);
+  setInterval(evCiz,15000);                       // sessiz kalan cihazı çevrimdışı göster
+}
+function evBaglanHepsi(){
+  const g={};
+  D.evler.forEach(e=>e.cihazlar.forEach(c=>{const k=c.w+'|'+(c.u||'');(g[k]=g[k]||{w:c.w,u:c.u,p:c.p,ids:[]}).ids.push(c.i);}));
+  Object.values(g).forEach(x=>{
+    const cl=mqtt.connect(x.w,{clientId:'ev_'+Math.random().toString(36).slice(2,10),username:x.u||undefined,password:x.p||undefined,
+                               clean:true,reconnectPeriod:3000,connectTimeout:8000});
+    cl.on('connect',()=>cl.subscribe(x.ids.flatMap(i=>['melcloud/'+i+'/st','melcloud/'+i+'/on'])));
+    cl.on('message',(t,p)=>{
+      const q=t.split('/'),i=q[1],k=q[2],s=evDurum[i]=evDurum[i]||{},v=p.toString();
+      if(k==='on')s.on=v==='1';
+      else if(k==='st'){try{const d=JSON.parse(v);const kl=evKilit[i];if(kl&&Date.now()<kl.t)d.power=kl.p;s.st=d;s.an=Date.now();}catch(e){}}
+      clearTimeout(evCizT);evCizT=setTimeout(evCiz,120);
+    });
+    x.ids.forEach(i=>evIstemci[i]=cl);
+  });
+}
+function cevrimici(i){const s=evDurum[i];return !!(s&&s.st&&s.on!==false&&Date.now()-s.an<45000);}
+function acikMi(i){const s=evDurum[i];return cevrimici(i)&&!!s.st.power;}
+
+function kartHtml(c){
+  const s=evDurum[c.i], st=s&&s.st, on=cevrimici(c.i);
+  const ad=c.ad||(st&&st.model)||c.m||'Klima', alt=c.ad?((st&&st.model)||c.m||''):'';
+  let cls='kart', durum='<span class="nokta"></span>Bağlanıyor…', mod='', oda='<div class="kart-oda">—</div>', renk='transparent', hata='';
+  if(st){
+    oda=`<div class="kart-oda">${st.roomTemp!=null?sayi1(st.roomTemp)+'<sup>°</sup>':'—'}</div><div class="kart-etk">Oda${st.humidity!=null?' · %'+st.humidity+' nem':''}</div>`;
+    const m=st.mode||'AUTO';
+    mod=`<div class="kart-mod" style="color:var(--${MCOL[m]||'auto'})">${MICO[m]||''} ${MNAME[m]||m}${m!=='FAN'&&st.setTemp!=null?' · '+sayi1(st.setTemp)+'°':''}</div>`;
+    if(!on){cls+=' yok';durum='<span class="nokta"></span>Çevrimdışı';}
+    else if(st.cn105===false){durum='<span class="nokta warn"></span>Klimaya bağlı değil';}
+    else if(!st.power){cls+=' kapali';durum='<span class="nokta"></span>Kapalı';}
+    else{renk=ARC_COLORS[m]||'#4527a0';durum=st.operating?'<span class="nokta cal"></span>Çalışıyor':'<span class="nokta ok"></span>Hedefte, bekliyor';}
+    if(on&&st.errCode)hata=`<div class="kart-hata">HATA ${esc(String(st.errCode))}</div>`;
+  }
+  const gucOn=on&&st&&st.power;
+  return `<div class="${cls}" style="--km:${renk}" onclick="kartTik('${c.i}')">
+    <div class="kart-ust"><div><div class="kart-ad">${esc(ad)}</div>${alt?`<div class="kart-model">${esc(alt)}</div>`:''}</div>
+      <button class="kart-guc${gucOn?' on':''}" ${on?'':'disabled'} onclick="event.stopPropagation();kartGuc('${c.i}')" aria-label="Aç/kapat">${GUC_SVG}</button></div>
+    ${oda}${mod}<div class="kart-durum">${durum}</div>${hata}<div class="kart-duz">✎ Düzenle</div></div>`;
+}
+function evCiz(){
+  if($('evKatman').classList.contains('gizli'))return;
+  const ev=aktifEv(), n=ev.cihazlar.length, acik=ev.cihazlar.filter(c=>acikMi(c.i)).length;
+  $('evIkon').textContent=ev.ikon;
+  $('evAd').innerHTML=esc(ev.ad)+'<span class="ev-ok"> ▾</span>';
+  $('evAlt').textContent=n?(n+' cihaz · '+(acik?acik+' açık':'hepsi kapalı')):'Henüz cihaz yok';
+  const st=ev.cihazlar.map(c=>cevrimici(c.i)?evDurum[c.i].st:null).filter(Boolean);
+  const odalar=st.map(s=>s.roomTemp).filter(v=>v!=null), dis=st.map(s=>s.outTemp).find(v=>v!=null), nem=st.map(s=>s.humidity).find(v=>v!=null);
+  let oz='';
+  if(odalar.length)oz+=`<div class="o"><b>${sayi1(odalar.reduce((a,b)=>a+b,0)/odalar.length)}°</b><span>${odalar.length>1?'Ort. oda':'Oda'}</span></div>`;
+  if(dis!=null)oz+=`<div class="o"><b>${sayi1(dis)}°</b><span>Dış hava</span></div>`;
+  if(nem!=null)oz+=`<div class="o"><b>%${nem}</b><span>Nem</span></div>`;
+  if(n)oz+=`<div class="o"><b>${acik}<small style="font-size:14px;opacity:.7">/${n}</small></b><span>Açık</span></div>`;
+  $('evOzet').innerHTML=oz;$('evOzet').classList.toggle('gizli',!oz);
+  let h='';
+  if(n){
+    if(acik)h+=`<button class="ev-chip" onclick="tumu(false)">⏻ Tümünü kapat</button>`;
+    if(acik<st.length)h+=`<button class="ev-chip" onclick="tumu(true)">⏻ Tümünü aç</button>`;
+    h+=`<button class="ev-chip${evDuzen?' aktif':''}" onclick="evDuzenAc()">${evDuzen?'✓ Bitti':'✎ Düzenle'}</button>`;
+  }
+  if(D.evler.length>1)h+=`<button class="ev-chip" onclick="evlerAc()">🏘 Evlerim (${D.evler.length})</button>`;
+  $('evHizli').innerHTML=h;$('evHizli').classList.toggle('gizli',!h);
+  $('evGridBaslik').textContent=evDuzen?'Düzenlemek için bir cihaza dokun':(n?'Cihazlar':'');
+  const g=$('evGrid');g.classList.toggle('ev-duzen',evDuzen);
+  g.innerHTML=(n?'':`<div class="ev-bos" style="grid-column:1/-1"><b>🌬</b>Bu evde henüz klima yok.<br>Kurulum linkini ekleyerek başla.</div>`)+
+    ev.cihazlar.map(kartHtml).join('')+
+    `<div class="kart kart-ekle" onclick="cihazEkleAc()"><div class="arti">＋</div>Cihaz ekle</div>`;
+}
+function kartTik(i){if(evDuzen)cihazDuzenleAc(i);else cihazAc(i);}
+function evDuzenAc(){evDuzen=!evDuzen;evCiz();}
+function evGucGonder(i,p){
+  const cl=evIstemci[i];
+  if(!cl||!cl.connected){toast('Sunucuya bağlı değil','err');return false;}
+  cl.publish('melcloud/'+i+'/cmd',JSON.stringify({power:p}),{qos:1});
+  evKilit[i]={p,t:Date.now()+6000};evDurum[i].st.power=p;return true;
+}
+function kartGuc(i){if(!cevrimici(i))return;if(evGucGonder(i,!evDurum[i].st.power))evCiz();}
+function tumu(p){
+  let n=0;aktifEv().cihazlar.forEach(c=>{if(cevrimici(c.i)&&!!evDurum[c.i].st.power!==p&&evGucGonder(c.i,p))n++;});
+  evCiz();toast(n?n+' klima '+(p?'açılıyor':'kapatılıyor'):'Değişecek klima yok',n?'ok':'');
+}
+
+// ── Alttan açılan pencereler ──
+function sheetAc(b,h){$('evSheetBaslik').textContent=b;$('evSheetIc').innerHTML=h;$('evSheet').classList.add('open');}
+function sheetKapat(){$('evSheet').classList.remove('open');}
+function secTek(el){el.parentNode.querySelectorAll('.sat').forEach(x=>x.classList.remove('sec'));el.classList.add('sec');}
+function evSecimHtml(seciliId){return '<div>'+D.evler.map(e=>`<div class="sat ${e.id===seciliId?'sec':''}" data-ev="${e.id}" onclick="secTek(this)"><div class="ik">${e.ikon}</div><div class="t"><b>${esc(e.ad)}</b><span>${e.cihazlar.length} cihaz</span></div></div>`).join('')+'</div>';}
+function seciliEv(){const s=document.querySelector('#evSheetIc .sat.sec');return s?s.dataset.ev:D.aktif;}
+
+function evlerAc(){
+  sheetAc('Evlerim',D.evler.map(e=>{
+    const n=e.cihazlar.length,a=e.cihazlar.filter(c=>acikMi(c.i)).length;
+    return `<div class="sat ${e.id===D.aktif?'sec':''}" onclick="evSec('${e.id}')"><div class="ik">${e.ikon}</div><div class="t"><b>${esc(e.ad)}</b><span>${n} cihaz${n?' · '+(a?a+' açık':'hepsi kapalı'):''}</span></div><div class="sag">›</div></div>`;
+  }).join('')+`<button class="btn" onclick="evDuzenleAc()">＋ Yeni ev oluştur</button>`);
+}
+function evSec(id){D.aktif=id;evDuzen=false;evKaydet();sheetKapat();evCiz();}
+function evMenu(){
+  const e=aktifEv(),m=(ik,t,f,c='')=>`<button class="menu-sat ${c}" onclick="${f}"><span class="i">${ik}</span>${t}</button>`;
+  sheetAc(e.ikon+'  '+e.ad,
+    m('＋','Cihaz ekle','cihazEkleAc()')+
+    (e.cihazlar.length?m('✎','Cihazları düzenle','sheetKapat();evDuzen=true;evCiz()'):'')+
+    m('🏷','Evin adını ve simgesini değiştir',`evDuzenleAc('${e.id}')`)+
+    (e.cihazlar.length?m('📤','Evi paylaş (aile, ev arkadaşı)','evPaylas()'):'')+
+    m('🏘','Evlerim',"evlerAc()")+
+    m('🏠','Yeni ev oluştur','evDuzenleAc()')+
+    (D.evler.length>1?m('🗑','Bu evi sil','evSil()','tehlike'):''));
+}
+function evDuzenleAc(id){
+  const e=id?evBul(id):null,ik=e?e.ikon:EV_IKON[0];
+  sheetAc(e?'Evi düzenle':'Yeni ev',
+    `<div class="modal-section"><div class="modal-label">Ev adı</div><input class="inp" id="evAdInp" maxlength="24" placeholder="ör. Yazlık, Ofis" value="${e?esc(e.ad):''}"></div>
+     <div class="modal-section"><div class="modal-label">Simge</div><div class="ikonlar" id="evIkonlar">${EV_IKON.map(x=>`<button class="${x===ik?'sec':''}" onclick="evIkonSec(this)">${x}</button>`).join('')}</div></div>
+     <button class="btn" onclick="evFormKaydet('${id||''}')">${e?'Kaydet':'Evi oluştur'}</button>`);
+}
+function evIkonSec(b){document.querySelectorAll('#evIkonlar button').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');}
+function evFormKaydet(id){
+  const ad=$('evAdInp').value.trim();if(!ad){toast('Eve bir ad ver','err');return;}
+  if(D.evler.some(e=>e.ad===ad&&e.id!==id)){toast('Bu adda bir ev zaten var','err');return;}
+  const s=document.querySelector('#evIkonlar .sec'),ik=s?s.textContent:'🏠';
+  if(id){const e=evBul(id);e.ad=ad;e.ikon=ik;}
+  else{const e={id:yeniId(),ad,ikon:ik,cihazlar:[]};D.evler.push(e);D.aktif=e.id;evDuzen=false;}
+  evKaydet();sheetKapat();evCiz();toast(id?'Kaydedildi':'“'+ad+'” oluşturuldu','ok');
+}
+function evSil(){
+  const e=aktifEv();if(D.evler.length<2)return;
+  if(!confirm('“'+e.ad+'” ve içindeki '+e.cihazlar.length+' klima bu telefondan kaldırılacak. Klimalar çalışmaya devam eder. Silinsin mi?'))return;
+  D.evler=D.evler.filter(x=>x!==e);D.aktif=D.evler[0].id;evKaydet();sheetKapat();evCiz();
+}
+function evPaylas(){
+  const e=aktifEv();
+  paylas(location.origin+location.pathname+'#ev='+b64(evPaket([e])),'“'+e.ad+'” evini paylaşıyorsun. Linki alan kişi bu evdeki '+e.cihazlar.length+' klimayı kontrol edebilir.');
+}
+function cihazEkleAc(){
+  sheetAc('Cihaz ekle',
+    `<div class="modal-section"><div class="modal-label">Kurulum linki veya kodu</div><textarea class="inp" id="ckKod" rows="3" placeholder="Modülün kurulum sonunda verdiği linki yapıştır"></textarea></div>
+     <div class="modal-section"><div class="modal-label">Adı</div><input class="inp" id="ckAd" maxlength="24" placeholder="ör. Salon, Yatak odası"></div>
+     <div class="modal-section"><div class="modal-label">Hangi eve?</div>${evSecimHtml(D.aktif)}</div>
+     <button class="btn" onclick="cihazEkleForm()">Ekle</button>
+     <div class="modal-section" style="margin-top:20px"><div class="modal-label">Yeni modül mü kuruyorsun?</div>
+       <ol class="adimlar"><li>Modülü klimaya tak. Telefonunun WiFi listesinde <b>MelCloud</b> ağı görünür.</li>
+       <li>O ağa bağlan; açılan sayfada ev WiFi'ni ve klima modelini gir.</li>
+       <li>Kurulum sonunda verilen linki aç ya da buraya yapıştır.</li></ol></div>`);
+}
+function cihazEkleForm(){
+  let v=$('ckKod').value.trim();const m=v.match(/k=([^&\s]+)/);if(m)v=m[1];
+  let c;try{c=kodCoz(v);if(!c.i||!c.w)throw 0;}catch(e){toast('Kod çözülemedi — linkin tamamını yapıştır','err');return;}
+  const r=cihazEkle(c,seciliEv(),$('ckAd').value.trim());
+  D.aktif=r.ev.id;localStorage.setItem(EV_KEY,JSON.stringify(D));
+  if(!r.yeni){toast('Bu klima zaten “'+r.ev.ad+'” evinde','err');sheetKapat();evCiz();return;}
+  eveDon();                                     // yeni cihaza abone olmak için temiz başlangıç
+}
+function cihazDuzenleAc(i){
+  const v=cihazBul(i);if(!v)return;const st=evDurum[i]&&evDurum[i].st,a=v.ev.cihazlar,k=a.indexOf(v.c);
+  sheetAc('Cihazı düzenle',
+    `<div class="modal-section"><div class="modal-label">Adı</div><input class="inp" id="cdAd" maxlength="24" value="${esc(v.c.ad||'')}" placeholder="${esc((st&&st.model)||v.c.m||'Klima')}"></div>
+     <div class="modal-section"><div class="modal-label">Ev</div>${evSecimHtml(v.ev.id)}</div>
+     <div class="modal-section"><div class="modal-label">Sıra</div><div style="display:flex;gap:8px">
+       <button class="btn gri" style="margin:0" ${k>0?'':'disabled'} onclick="cihazTasi('${i}',-1)">◀ Öne al</button>
+       <button class="btn gri" style="margin:0" ${k<a.length-1?'':'disabled'} onclick="cihazTasi('${i}',1)">Sona al ▶</button></div></div>
+     <button class="btn" onclick="cihazDuzenleKaydet('${i}')">Kaydet</button>
+     <button class="btn gri" onclick="cihazPaylas('${i}')">Bu klimayı paylaş (link)</button>
+     <button class="btn gri" style="color:#c62828" onclick="cihazKaldir('${i}')">Bu telefondan kaldır</button>`);
+}
+function cihazTasi(i,y){const v=cihazBul(i),a=v.ev.cihazlar,k=a.indexOf(v.c),n=k+y;if(n<0||n>=a.length)return;a.splice(k,1);a.splice(n,0,v.c);evKaydet();evCiz();cihazDuzenleAc(i);}
+function cihazDuzenleKaydet(i){
+  const v=cihazBul(i);v.c.ad=$('cdAd').value.trim();const hedef=seciliEv();
+  if(hedef!==v.ev.id){v.ev.cihazlar=v.ev.cihazlar.filter(c=>c!==v.c);evBul(hedef).cihazlar.push(v.c);}
+  evKaydet();sheetKapat();evCiz();toast('Kaydedildi','ok');
+}
+function cihazPaylas(i){const v=cihazBul(i);paylas(location.origin+location.pathname+'#k='+kodUret(v.c),'Linki alan kişi bu klimayı kontrol edebilir.');}
+function cihazKaldir(i){
+  const v=cihazBul(i);
+  if(!confirm('“'+(v.c.ad||'Klima')+'” bu telefondan kaldırılsın mı? Klima çalışmaya devam eder; tekrar eklemek için link gerekir.'))return;
+  v.ev.cihazlar=v.ev.cihazlar.filter(c=>c!==v.c);evKaydet();sheetKapat();evCiz();
+}
+
 // ── Başlangıç ──
-renderCaps();renderAll();renderSchedules();renderConn();renderSes();
+if(cfg){renderCaps();renderAll();renderSchedules();renderConn();renderSes();if(acilisNotu)setTimeout(()=>toast(acilisNotu,'ok'),600);}
+else evBaslat();
 </script>
 </body>
 </html>
