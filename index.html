@@ -933,14 +933,15 @@ function saveScheds(){localStorage.setItem('klimaSchedules',JSON.stringify(sched
   saveScheds();
 })();
 
+// "Henüz program yok" kutusu bir kez alınır: list.innerHTML='' onu DOM'dan siler,
+// sonra getElementById null döner ve her kaydet/sil hata verirdi.
+const noSchedEl=document.getElementById('noSched');
 function renderSchedules(){
   const list=document.getElementById('schedList');
-  const ns=document.getElementById('noSched');
-  if(!schedules.length){list.innerHTML='';list.appendChild(ns);ns.style.display='block';return;}
-  ns.style.display='none';
+  list.innerHTML='';
+  if(!schedules.length){list.appendChild(noSchedEl);noSchedEl.style.display='block';return;}
   const byDay={};
   schedules.forEach((s,i)=>{s.days.forEach(d=>{if(!byDay[d])byDay[d]=[];byDay[d].push({s,i});});});
-  list.innerHTML='';
   [1,2,3,4,5,6,0].forEach(d=>{
     if(!byDay[d])return;
     const grp=document.createElement('div');
