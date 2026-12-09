@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klima">
+<meta name="theme-color" content="#cc0018">
+<title>Klima</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js" integrity="sha384-lZUG9jmSBWAyKNozVczkWRUdfxVgKyhOKY1Do0G71s6q+DxHIsq+JAHZNGb9nFoO" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+:root{
+  --red:#cc0018;--red2:#a80013;--red3:#8c0010;
+  --bg:#eaecf0;--card:#fff;
+  --text:#111827;--sub:#6b7280;--border:#e5e7eb;
+  --blue:#1565c0;--on:#2e7d32;--heat:#d84315;--cool:#1565c0;
+  --dry:#6a1b9a;--fan:#00695c;--auto:#4527a0;
+}
+html{background:var(--red)}
+body{font-family:'Barlow',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:var(--bg);max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:72px}
+.gizli{display:none!important}
+
+/* ══ Topbar ══ */
+.topbar{background:linear-gradient(150deg,#d80018 0%,#9a0012 100%);padding:50px 18px 13px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-txt .name{font-family:'Barlow Condensed',Arial,sans-serif;font-size:18px;font-weight:800;letter-spacing:.2px;color:#fff;line-height:1}
+.brand-txt .model{font-family:'Barlow Condensed',Arial,sans-serif;color:rgba(255,255,255,.55);font-size:11px;letter-spacing:.5px;margin-top:2px;font-weight:500;text-transform:uppercase}
+.conn-pill{background:rgba(0,0,0,.28);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.1)}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:.4s}
+.conn-dot.ok{background:#4ade80;box-shadow:0 0 8px #4ade8099}
+.conn-dot.warn{background:#fbbf24;box-shadow:0 0 6px #fbbf2499}
+.conn-dot.err{background:#f87171;box-shadow:0 0 6px #f8717199}
+.conn-txt{color:rgba(255,255,255,.9);font-size:11px;font-weight:600;letter-spacing:.3px}
+
+/* ══ Main panel ══ */
+.main{background:linear-gradient(150deg,#d80018 0%,#9a0012 100%);padding:0 14px 16px}
+.main-inner{background:#fff;border-radius:24px;padding:20px 16px 16px;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.thermo-wrap{position:relative;width:210px;height:210px;margin:0 auto 4px}
+.thermo-svg{position:absolute;top:0;left:0;width:210px;height:210px}
+.thermo-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:130px}
+.tc-set{font-family:'Barlow',sans-serif;font-size:52px;font-weight:300;color:var(--text);line-height:1;letter-spacing:-2px}
+.tc-set sub{font-size:22px;color:var(--sub);vertical-align:baseline;font-weight:400;letter-spacing:0}
+.tc-label{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.tc-room{font-size:13px;font-weight:500;color:var(--sub);margin-top:6px}
+.thermo-btns{display:flex;align-items:center;justify-content:center;gap:52px;margin-top:2px}
+.thermo-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:#fff;color:var(--red);font-size:26px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:.12s;user-select:none;-webkit-user-select:none}
+.thermo-btn:active{background:#fff0f0;transform:scale(.88)}
+.pwr-row{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.pwr-btn{width:62px;height:62px;border-radius:50%;border:none;background:linear-gradient(145deg,#e8e8e8,#f8f8f8);box-shadow:4px 4px 12px rgba(0,0,0,.13),-3px -3px 9px rgba(255,255,255,.9);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;flex-shrink:0;color:#9ca3af}
+.pwr-btn:active{transform:scale(.91)}
+.pwr-btn.on{background:linear-gradient(145deg,#388e3c,#4caf50);box-shadow:0 0 0 5px rgba(76,175,80,.2),4px 4px 14px rgba(0,0,0,.15);color:#fff}
+.pwr-info{flex:1}
+.pwr-status{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--text);line-height:1;letter-spacing:.2px}
+.pwr-status.on{color:var(--on)}
+.mode-chip{display:inline-flex;align-items:center;gap:5px;margin-top:5px;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;background:var(--border);color:var(--sub)}
+.mode-chip.heat{background:#fff3e0;color:var(--heat)}.mode-chip.cool{background:#e3f2fd;color:var(--cool)}
+.mode-chip.dry{background:#f3e5f5;color:var(--dry)}.mode-chip.fan{background:#e0f2f1;color:var(--fan)}.mode-chip.auto{background:#ede7f6;color:var(--auto)}
+.sub-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}
+.sub-box{background:#f8fafc;border-radius:12px;padding:9px 10px;border:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sub-icon{font-size:16px;opacity:.7}
+.sub-val{font-size:16px;font-weight:600;color:var(--text);line-height:1}
+.sub-lbl{font-size:9px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin-top:1px}
+
+/* ══ Sections ══ */
+.sec{background:#fff;margin:10px 12px 0;border-radius:18px;padding:13px 13px 11px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.sec-title{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.9px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.mode-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mbtn{border-radius:12px;border:1.5px solid var(--border);background:#fff;padding:9px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:700;color:var(--sub);letter-spacing:.3px;transition:.16s}
+.mbtn:active{opacity:.6;transform:scale(.93)}
+.mbtn svg{width:21px;height:21px}
+.mbtn.sel-heat{border-color:var(--heat);background:#fff8f4;color:var(--heat)}
+.mbtn.sel-cool{border-color:var(--cool);background:#f0f7ff;color:var(--cool)}
+.mbtn.sel-dry{border-color:var(--dry);background:#fdf5ff;color:var(--dry)}
+.mbtn.sel-fan{border-color:var(--fan);background:#f0fffe;color:var(--fan)}
+.mbtn.sel-auto{border-color:var(--auto);background:#f8f5ff;color:var(--auto)}
+.pills{display:flex;gap:5px}
+.pbtn{flex:1;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--sub);padding:9px 2px;cursor:pointer;font-size:11px;font-weight:600;text-align:center;transition:.15s}
+.pbtn.sel{border-color:var(--red);background:#fff0f0;color:var(--red)}
+.pbtn:active{opacity:.65}
+.vrow{display:flex;gap:4px}
+.vbtn{flex:1;border-radius:9px;border:1.5px solid var(--border);background:#fff;color:var(--sub);padding:9px 2px;cursor:pointer;font-size:12px;text-align:center;transition:.15s}
+.vbtn.sel{border-color:var(--blue);background:#f0f7ff;color:var(--blue)}
+.vbtn:active{opacity:.65}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ibox{background:#f8fafc;border-radius:12px;padding:10px 6px;text-align:center;border:1px solid var(--border)}
+.ibox .iv{font-size:12px;font-weight:700;color:var(--text)}
+.ibox .il{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;font-weight:600}
+.ibox.err-ok .iv{color:var(--on)}.ibox.err-bad .iv{color:#c62828}.ibox.err-bad{border-color:#f87171;background:#fff5f5}
+.statusbar{text-align:center;font-size:11px;color:var(--sub);padding:10px 14px 4px}
+.tab-content{display:none}.tab-content.active{display:block}
+.pg-header{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 6px}
+.pg-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.pg-sub{font-size:12px;color:var(--sub);margin-top:2px}
+
+/* ══ Program ══ */
+.add-btn{background:var(--red);color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(204,0,24,.35);flex-shrink:0}
+.prg-bar{margin:6px 12px 0;background:#fff;border-radius:14px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.prg-bar b{font-size:13px}.prg-bar small{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.sched-list{padding:8px 12px}
+.sched-item{background:#fff;border-radius:14px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;box-shadow:0 1px 5px rgba(0,0,0,.07);border:1px solid var(--border);cursor:pointer}
+.sched-item.inactive{opacity:.45}
+.sched-time{font-size:24px;font-weight:300;color:var(--text);line-height:1;letter-spacing:-.3px}
+.sched-days{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.sched-days span{font-size:9px;font-weight:700;border-radius:5px;padding:2px 5px;background:#f3f4f6;color:#c0c4cc}
+.sched-days span.on{background:#fff0f0;color:var(--red)}
+.sched-info{font-size:12px;color:var(--sub);margin-top:5px}
+.tgl{width:44px;height:24px;border-radius:12px;border:none;background:#d1d5db;position:relative;cursor:pointer;transition:.25s;flex-shrink:0}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tgl.on{background:var(--red)}.tgl.on::after{left:23px}
+.no-sched{text-align:center;padding:44px 20px;color:var(--sub);font-size:14px;line-height:1.7}
+
+/* ══ System ══ */
+.inp{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 13px;font-size:14px;color:var(--text);background:#f8fafc;outline:none;font-family:'Barlow',sans-serif}
+.inp:focus{border-color:var(--red);background:#fff}
+.btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Barlow',sans-serif;box-shadow:0 4px 14px rgba(204,0,24,.25);margin-top:8px}
+.btn:active{opacity:.85}
+.btn.gri{background:var(--border);color:#374151;box-shadow:none}
+.not{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.5}
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sys-box{background:#f8fafc;border-radius:12px;padding:10px;border:1px solid var(--border);min-width:0}
+.sys-val{font-size:14px;font-weight:700;color:var(--text);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys-lbl{font-size:9px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+.ozellik{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ozellik:last-child{border-bottom:none}
+.ozellik b{font-size:13px;font-weight:600}.ozellik small{display:block;font-size:10px;color:var(--sub)}
+.ozellik select{border:1.5px solid var(--border);border-radius:9px;padding:6px 8px;font-size:12px;background:#fff;color:var(--text)}
+.log-wrap{background:#111827;border-radius:12px;padding:10px 11px;max-height:220px;overflow-y:auto;font-family:monospace}
+.log-line{font-size:11px;color:#4ade80;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.05)}
+.log-empty{font-size:11px;color:rgba(255,255,255,.3)}
+
+/* ══ Modal ══ */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:24px 24px 0 0;padding:22px 18px 44px;width:100%;max-width:430px;max-height:92vh;overflow-y:auto}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:16px}
+.modal-section{margin-bottom:14px}
+.modal-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day-btn{border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--sub);padding:9px 2px;cursor:pointer;font-size:10px;font-weight:700;text-align:center;transition:.15s}
+.day-btn.sel{border-color:var(--red);background:#fff0f0;color:var(--red)}
+.preset{display:flex;gap:5px;margin-top:6px}
+.preset button{flex:1;border:1px dashed #d1d5db;background:#fff;border-radius:8px;padding:6px 2px;font-size:11px;color:var(--sub);cursor:pointer}
+.time-inp{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:13px;font-size:20px;text-align:center;outline:none;color:var(--text);background:#fff;font-family:'Barlow',sans-serif}
+.power-row,.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pow-btn{border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--sub);padding:13px 8px;cursor:pointer;font-size:15px;font-weight:700;text-align:center;transition:.15s}
+.pow-btn.sel-on{border-color:var(--on);background:#e8f5e9;color:var(--on)}
+.pow-btn.sel-off{border-color:#c62828;background:#fce4ec;color:#c62828}
+.sel-inp,.temp-inp{border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:14px;color:var(--text);background:#fff;width:100%;outline:none;-webkit-appearance:none}
+.temp-inp{text-align:center}
+.sched-error{font-size:13px;font-weight:600;color:#c62828;background:#fce4ec;border-radius:10px;padding:10px 13px;margin-bottom:10px;display:none;border-left:3px solid #c62828}
+.sched-error.show{display:block}
+.save-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;box-shadow:0 4px 16px rgba(204,0,24,.3);font-family:'Barlow',sans-serif}
+.cancel-btn{width:100%;background:var(--border);color:var(--sub);border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;font-family:'Barlow',sans-serif}
+.del-btn{width:100%;background:#fff;color:#c62828;border:1.5px solid #f3c1c1;border-radius:14px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+
+/* ══ Sesli komut ══ */
+.mic-btn{width:50px;height:50px;border-radius:50%;border:none;background:#fff0f0;color:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 2px 8px rgba(204,0,24,.15);transition:.2s}
+.mic-btn:active{transform:scale(.9)}
+.mic-btn.dinliyor{background:var(--red);color:#fff;animation:nabiz 1.1s infinite}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 rgba(204,0,24,.5)}100%{box-shadow:0 0 0 16px rgba(204,0,24,0)}}
+.ses-cevap{margin-top:10px;background:#f0f7ff;border:1px solid #dbeafe;border-radius:12px;padding:9px 12px;font-size:13px;color:#1e3a8a;line-height:1.45;display:none}
+.ses-cevap.show{display:block}
+.zmn-chip{display:none;align-items:center;justify-content:space-between;margin-top:10px;background:#fff8e1;border:1px solid #fde68a;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:#92400e}
+.zmn-chip.show{display:flex}
+.zmn-chip button{border:none;background:none;color:#92400e;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--border);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer}
+.chip.sel{border-color:var(--red);background:#fff0f0;color:var(--red)}
+.chip.ozel{cursor:default}
+.satir{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.satir:last-child{border-bottom:none}
+.satir b{font-size:13px;font-weight:600}.satir small{display:block;font-size:11px;color:var(--sub);margin-top:1px}
+.satir select{border:1.5px solid var(--border);border-radius:9px;padding:6px 8px;font-size:12px;background:#fff;color:var(--text)}
+.alt-baslik{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.7px;margin:16px 0 6px}
+.adim{display:flex;gap:10px;margin-bottom:16px}
+.adim-no{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.adim-ic{flex:1;min-width:0;font-size:13px;line-height:1.55;color:#374151}
+.eylem{background:#f3f4f6;border-left:3px solid #6366f1;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px;line-height:1.5}
+.eylem b{color:#111827}
+.kopya{display:flex;gap:6px;margin-top:6px}
+.kopya code{flex:1;min-width:0;background:#111827;color:#4ade80;border-radius:8px;padding:8px;font-size:11px;word-break:break-all;font-family:monospace}
+.kopya button{border:none;background:var(--red);color:#fff;border-radius:8px;padding:0 12px;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
+.ornek span{display:inline-block;background:#f3f4f6;border-radius:8px;padding:3px 9px;margin:3px 3px 0 0;font-size:12px;color:#374151}
+.test-sonuc{margin-top:8px;font-size:13px;border-radius:10px;padding:9px 12px;background:#f8fafc;border:1px solid var(--border);display:none}
+.test-sonuc.show{display:block}
+
+/* ══ Toast ══ */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:200;max-width:90%;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#c62828}.toast.ok{background:#2e7d32}
+
+/* ══ Kurulum ekranı ══ */
+.setup{position:fixed;inset:0;max-width:430px;margin:0 auto;background:var(--bg);z-index:300;overflow-y:auto}
+.setup .k{background:#fff;margin:14px;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.setup h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;margin-bottom:8px}
+.setup ol{padding-left:18px;font-size:13px;color:#374151;line-height:1.7}
+
+/* ══ Bottom nav ══ */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:linear-gradient(180deg,#a80013 0%,#8c0010 100%);display:flex;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -4px 20px rgba(0,0,0,.3);z-index:60}
+.nbtn{flex:1;padding:10px 4px 9px;border:none;background:transparent;color:rgba(255,255,255,.4);font-size:9px;font-weight:700;letter-spacing:.4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-transform:uppercase;transition:.2s}
+.nbtn.active{color:#fff}
+.nbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nbtn .nbar{width:18px;height:3px;border-radius:2px;background:transparent;margin-top:2px;transition:.2s}
+.nbtn.active .nbar{background:rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+
+<!-- ══ KURULUM (bağlantı bilgisi yoksa) ══ -->
+<div class="setup gizli" id="setup">
+  <div class="topbar" style="position:static"><div class="brand-txt"><div class="name">Klima Kurulumu</div><div class="model">MelCloud</div></div></div>
+  <div class="k">
+    <h2>Cihaza bağlan</h2>
+    <ol>
+      <li>Modülü klimaya tak. Telefonunun WiFi listesinde <b>MelCloud</b> ağı görünür.</li>
+      <li>O ağa bağlan; açılan sayfada ev WiFi'ni ve klima modelini gir.</li>
+      <li>Kurulum sonunda verilen <b>linki</b> aç — bu sayfa kendiliğinden bağlanır.</li>
+    </ol>
+  </div>
+  <div class="k">
+    <h2>Link veya kod ile bağlan</h2>
+    <textarea class="inp" id="setupKod" rows="3" placeholder="Bağlantı linkini veya kodunu buraya yapıştır"></textarea>
+    <button class="btn" onclick="kodIleBaglan()">Bağlan</button>
+    <p class="not" id="setupHata"></p>
+  </div>
+</div>
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="brand">
+    <svg viewBox="-2 -2 64 56" width="42" height="36">
+      <polygon points="30,33 39,17 30,1 21,17" fill="white"/>
+      <polygon points="30,33 11,33 2,50 21,50" fill="white"/>
+      <polygon points="30,33 49,33 58,50 39,50" fill="white"/>
+    </svg>
+    <div class="brand-txt">
+      <div class="name" id="markaTxt">Mitsubishi Electric</div>
+      <div class="model" id="modelTxt">—</div>
+    </div>
+  </div>
+  <div class="conn-pill">
+    <div class="conn-dot" id="connDot"></div>
+    <span class="conn-txt" id="connTxt">--</span>
+  </div>
+</div>
+
+<!-- ══ MAIN CARD ══ -->
+<div class="main"><div class="main-inner">
+  <div class="thermo-wrap">
+    <svg class="thermo-svg" viewBox="0 0 210 210" style="transform:rotate(135deg);overflow:visible">
+      <circle cx="105" cy="105" r="88" fill="none" stroke="#e9ecef" stroke-width="11" stroke-dasharray="415.5 553.3" stroke-linecap="round"/>
+      <circle id="arcFill" cx="105" cy="105" r="88" fill="none" stroke="#1565c0" stroke-width="11" stroke-dasharray="0 553.3" stroke-linecap="round" style="transition:stroke-dasharray .4s,stroke .4s"/>
+    </svg>
+    <div class="thermo-center">
+      <div class="tc-set" id="setVal">--<sub>°</sub></div>
+      <div class="tc-label">Hedef</div>
+      <div class="tc-room" id="roomTxt">Oda: --°</div>
+    </div>
+  </div>
+  <div class="thermo-btns">
+    <button class="thermo-btn" ontouchstart="startChg(-1,event)" ontouchend="stopChg()" ontouchcancel="stopChg()" onmousedown="startChg(-1,event)" onmouseup="stopChg()" onmouseleave="stopChg()">−</button>
+    <button class="thermo-btn" ontouchstart="startChg(+1,event)" ontouchend="stopChg()" ontouchcancel="stopChg()" onmousedown="startChg(+1,event)" onmouseup="stopChg()" onmouseleave="stopChg()">+</button>
+  </div>
+  <div class="pwr-row">
+    <button class="pwr-btn" id="pwrBtn" onclick="togglePower()">
+      <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 2v10M6.3 5A8 8 0 1 0 17.7 5"/></svg>
+    </button>
+    <div class="pwr-info">
+      <div class="pwr-status" id="pwrTxt">KAPALI</div>
+      <div class="mode-chip" id="modeChip">—</div>
+    </div>
+    <button class="mic-btn" id="micBtn" onclick="mikrofon()" aria-label="Sesli komut">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+    </button>
+  </div>
+  <div class="zmn-chip" id="zmnChip"><span id="zmnTxt"></span><button onclick="send({zmnIptal:true});ac.zmn=null;renderZmn()" aria-label="Zamanlayıcıyı iptal et">×</button></div>
+  <div class="ses-cevap" id="sesCevap"></div>
+  <div class="sub-row" id="subRow">
+    <div class="sub-box gizli" id="boxHum">
+      <div class="sub-icon"><svg viewBox="0 0 24 24" width="16" height="18" fill="#1565c0" opacity=".6"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z"/></svg></div>
+      <div><div class="sub-val" id="humVal" style="color:#1565c0">--%</div><div class="sub-lbl">Nem</div></div>
+    </div>
+    <div class="sub-box gizli" id="boxFeels" style="border-color:#fde68a">
+      <div class="sub-icon"><svg viewBox="0 0 24 24" width="16" height="18" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><path d="M12 2v10m0 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></div>
+      <div><div class="sub-val" id="feelsVal" style="color:#d97706">--°</div><div class="sub-lbl">Hissedilen</div></div>
+    </div>
+    <div class="sub-box gizli" id="boxOut">
+      <div class="sub-icon"><svg viewBox="0 0 24 24" width="16" height="18" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/></svg></div>
+      <div><div class="sub-val" id="outVal">--°</div><div class="sub-lbl">Dış hava</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ══════════ TAB: KONTROL ══════════ -->
+<div id="tabControl" class="tab-content active">
+<div class="sec">
+  <div class="sec-title">Çalışma Modu</div>
+  <div class="mode-grid" id="modeGrid">
+    <button class="mbtn" id="mHEAT" onclick="setMode('HEAT')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="16.9" y2="7.1"/><line x1="4.9" y1="19.1" x2="7.1" y2="16.9"/></svg>ISITMA</button>
+    <button class="mbtn" id="mCOOL" onclick="setMode('COOL')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/><line x1="9.5" y1="4.5" x2="12" y2="7.5"/><line x1="14.5" y1="4.5" x2="12" y2="7.5"/><line x1="9.5" y1="19.5" x2="12" y2="16.5"/><line x1="14.5" y1="19.5" x2="12" y2="16.5"/></svg>SOĞUTMA</button>
+    <button class="mbtn" id="mAUTO" onclick="setMode('AUTO')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>OTO</button>
+    <button class="mbtn" id="mDRY" onclick="setMode('DRY')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C12 3 5.5 10.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 10.5 12 3 12 3z"/></svg>KURUTMA</button>
+    <button class="mbtn" id="mFAN" onclick="setMode('FAN')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1.6"/><path d="M12,10.4 C11.1,8.5 9.5,7 7.5,6.8 C5.5,6.5 4.2,8 4.8,9.8 C5.4,11.6 8.4,12.2 10.7,11.5 Z"/><path d="M13.6,11.5 C15.4,12.7 17.6,13 19.2,12 C20.8,11 20.8,9.1 19.4,8.1 C18,7.1 15.3,8.3 14,10.4 Z" transform="rotate(120,12,12)"/><path d="M10.4,12.5 C8.8,14.1 8.3,16.3 9.3,17.8 C10.3,19.3 12.2,19.3 13.4,18 C14.6,16.7 13.8,14 12,12.5 Z" transform="rotate(240,12,12)"/></svg>FAN</button>
+  </div>
+</div>
+<div class="sec" id="secFan">
+  <div class="sec-title">Fan Hızı</div>
+  <div class="pills" id="fanPills"></div>
+</div>
+<div class="sec gizli" id="secVane">
+  <div class="sec-title">Dikey Yön</div>
+  <div class="vrow">
+    <button class="vbtn" id="vAUTO" onclick="setVane('AUTO')">Oto</button>
+    <button class="vbtn" id="v1" onclick="setVane('1')">▲▲</button>
+    <button class="vbtn" id="v2" onclick="setVane('2')">▲</button>
+    <button class="vbtn" id="v3" onclick="setVane('3')">—</button>
+    <button class="vbtn" id="v4" onclick="setVane('4')">▼</button>
+    <button class="vbtn" id="v5" onclick="setVane('5')">▼▼</button>
+    <button class="vbtn" id="vSWING" onclick="setVane('SWING')">↕</button>
+  </div>
+</div>
+<div class="sec gizli" id="secWVane">
+  <div class="sec-title">Yatay Yön</div>
+  <div class="vrow">
+    <button class="vbtn" id="w<<" onclick="setWVane('<<')">◀◀</button>
+    <button class="vbtn" id="w<" onclick="setWVane('<')">◀</button>
+    <button class="vbtn" id="w|" onclick="setWVane('|')">●</button>
+    <button class="vbtn" id="w>" onclick="setWVane('>')">▶</button>
+    <button class="vbtn" id="w>>" onclick="setWVane('>>')">▶▶</button>
+    <button class="vbtn" id="w<>" onclick="setWVane('<>')">◀▶</button>
+    <button class="vbtn" id="wSWING" onclick="setWVane('SWING')">↔</button>
+  </div>
+</div>
+<div class="sec">
+  <div class="sec-title">Cihaz Durumu</div>
+  <div class="info-grid">
+    <div class="ibox"><div class="iv" id="ivComp">—</div><div class="il">Kompresör</div></div>
+    <div class="ibox" id="ivErrBox"><div class="iv" id="ivErr">—</div><div class="il">Hata Kodu</div></div>
+    <div class="ibox"><div class="iv" id="ivCn">—</div><div class="il">Klima Bağlantısı</div></div>
+    <div class="ibox gizli" id="boxIsee"><div class="iv" id="ivIsee">—</div><div class="il">i-see Sensör</div></div>
+    <div class="ibox gizli" id="boxW"><div class="iv" id="ivW">—</div><div class="il">Anlık Güç</div></div>
+    <div class="ibox gizli" id="boxKwh"><div class="iv" id="ivKwh">—</div><div class="il">Enerji</div></div>
+  </div>
+</div>
+<div class="statusbar" id="statusBar">Bağlanıyor...</div>
+</div>
+
+<!-- ══════════ TAB: PROGRAM ══════════ -->
+<div id="tabSchedule" class="tab-content">
+  <div class="pg-header">
+    <div><div class="pg-title">Haftalık Program</div><div class="pg-sub">Programlar klima modülünde çalışır — telefon kapalı olsa da.</div></div>
+    <button class="add-btn" onclick="openModal(-1)">+</button>
+  </div>
+  <div class="prg-bar">
+    <div><b id="prgDurumTxt">Program açık</b><small id="prgSonraki">—</small></div>
+    <button class="tgl on" id="prgTgl" onclick="prgAcKapa()"></button>
+  </div>
+  <div class="sched-list" id="schedList"></div>
+</div>
+
+<!-- ══════════ TAB: SİSTEM ══════════ -->
+<div id="tabSystem" class="tab-content">
+  <div class="pg-header"><div><div class="pg-title">Sistem</div><div class="pg-sub">Cihaz bilgisi, ayarlar ve güncelleme</div></div></div>
+
+  <div class="sec">
+    <div class="sec-title">Cihaz Bilgisi</div>
+    <div class="sys-grid">
+      <div class="sys-box"><div class="sys-val" id="sysVer">--</div><div class="sys-lbl">Yazılım</div></div>
+      <div class="sys-box"><div class="sys-val" id="sysUptime">--</div><div class="sys-lbl">Çalışma Süresi</div></div>
+      <div class="sys-box"><div class="sys-val" id="sysRssi">--</div><div class="sys-lbl">WiFi Sinyali</div></div>
+      <div class="sys-box"><div class="sys-val" id="sysSaat">--</div><div class="sys-lbl">Cihaz Saati</div></div>
+      <div class="sys-box"><div class="sys-val" id="sysIp">--</div><div class="sys-lbl">Yerel IP</div></div>
+      <div class="sys-box"><div class="sys-val" id="sysId">--</div><div class="sys-lbl">Cihaz Kimliği</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Klima Modeli</div>
+    <div class="row2">
+      <input class="inp" id="markaInp" placeholder="Marka">
+      <input class="inp" id="modelInp" placeholder="Model (ör. MSZ-AP25VG)">
+    </div>
+    <button class="btn" onclick="modelKaydet()">Kaydet</button>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span>Özellikler</span><span id="capsKaynak" style="text-transform:none;letter-spacing:0"></span></div>
+    <div id="ozellikList"></div>
+    <button class="btn gri" onclick="send({ident:true});toast('Klimaya soruluyor…')">Klimadan yeniden algıla</button>
+    <p class="not">Klimada olmayan bir özellik görünüyorsa veya olan bir özellik gizliyse buradan düzelt. "Otomatik" klimanın bildirdiğini kullanır.</p>
+  </div>
+
+  <div class="sec" id="secSes">
+    <div class="sec-title"><span>Sesli Komut</span><span id="sesDurum" style="text-transform:none;letter-spacing:0"></span></div>
+    <p class="not" style="margin:0 0 6px">Kontrol ekranındaki 🎤 butonu kurulumsuz çalışır. Siri ile eller serbest ve evin dışından kullanmak için aşağıdaki kurulumu bir kez yap.</p>
+    <div class="satir"><div><b>Siri ve uzaktan komut</b><small id="sesSiriAlt">Kapalıyken sadece uygulamadaki mikrofon çalışır</small></div><button class="tgl" id="sesSiriTgl" onclick="sesAyar({siri:!ses.siri})"></button></div>
+    <button class="btn" onclick="sihirbazAc()">Siri'yi kur — adım adım</button>
+
+    <div class="alt-baslik">Sesle neler yapılabilsin?</div>
+    <div class="chips" id="sesProfil"></div>
+    <div id="sesIzinler" style="margin-top:4px"></div>
+
+    <div class="alt-baslik">Ayarlar</div>
+    <div class="satir"><div><b>Sesle sıcaklık sınırı</b><small>Bunun dışına sesle çıkılamaz</small></div>
+      <div style="display:flex;gap:4px;align-items:center"><select id="sesMin" onchange="sesAyar({min:+this.value})"></select>–<select id="sesMax" onchange="sesAyar({max:+this.value})"></select></div></div>
+    <div class="satir"><div><b>Artır / azalt adımı</b><small>"biraz artır" dendiğinde</small></div>
+      <select id="sesAdim" onchange="sesAyar({adim:+this.value})"><option value="0.5">0,5°</option><option value="1">1°</option><option value="2">2°</option></select></div>
+    <div class="satir"><div><b>Cevap</b><small>Detaylı: fan, nem, dış hava, program da söylenir</small></div>
+      <select id="sesDetay" onchange="sesAyar({detay:this.value==='1'})"><option value="0">Kısa</option><option value="1">Detaylı</option></select></div>
+    <div class="satir"><div><b>Cevabı bu telefonda sesli oku</b><small>Uygulama mikrofonu için</small></div><button class="tgl" id="sesOkuTgl" onclick="sesOkuDegis()"></button></div>
+
+    <div class="alt-baslik">Bildirimler</div>
+    <div id="sesBildirim"></div>
+    <div id="bildirimAbone"></div>
+
+    <div class="alt-baslik">Örnek komutlar</div>
+    <div class="ornek" id="sesOrnek"></div>
+
+    <button class="btn gri" onclick="sesYenile()" style="margin-top:14px">Sesli komut adresini yenile</button>
+    <p class="not">Bu adres Siri kısayolunun klimaya ulaştığı gizli yoldur. Başkasının eline geçtiğini düşünürsen yenile; sonra kısayoldaki adresleri de güncelle.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Uzaktan Güncelleme (OTA)</div>
+    <input class="inp" id="otaUrl" type="url" placeholder="https://.../MelCloud-1.0.1.bin">
+    <button class="btn" onclick="sendOTA()">Güncellemeyi Başlat</button>
+    <p class="not">Cihaz dosyayı indirip yeniden başlar (~30 sn). Yeni sürüm 10 dk içinde bağlanamazsa eski sürüme kendiliğinden döner.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Telefonlar</div>
+    <button class="btn" onclick="linkPaylas()">Başka telefona ekle (link paylaş)</button>
+    <button class="btn gri" onclick="send({reboot:true});toast('Yeniden başlatılıyor…')">Cihazı yeniden başlat</button>
+    <button class="btn gri" onclick="buTelefondanKaldir()">Bu telefondan kaldır</button>
+    <p class="not">Linke sahip olan herkes klimayı kontrol edebilir; sadece güvendiğin kişilerle paylaş.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Olay Kaydı</div>
+    <div class="log-wrap" id="logWrap"><div class="log-empty">Henüz kayıt yok...</div></div>
+  </div>
+</div>
+
+<!-- ══════════ PROGRAM MODAL ══════════ -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Program Ekle</div>
+    <div class="modal-section">
+      <div class="modal-label">Günler</div>
+      <div class="day-grid" id="dayGrid"></div>
+      <div class="preset">
+        <button onclick="gunHazir([1,2,3,4,5])">Hafta içi</button>
+        <button onclick="gunHazir([6,0])">Hafta sonu</button>
+        <button onclick="gunHazir([0,1,2,3,4,5,6])">Her gün</button>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">Saat</div>
+      <input type="time" class="time-inp" id="schedTime" value="07:00">
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">İşlem</div>
+      <div class="power-row">
+        <button class="pow-btn" id="powBtnOn" onclick="selectSchedPower(true)">Aç</button>
+        <button class="pow-btn" id="powBtnOff" onclick="selectSchedPower(false)">Kapat</button>
+      </div>
+    </div>
+    <div id="modalModeRow">
+      <div class="modal-section">
+        <div class="modal-label">Mod ve Hedef Sıcaklık</div>
+        <div class="row2">
+          <select class="sel-inp" id="schedMode" onchange="schedTempSinir()"></select>
+          <input type="number" class="temp-inp" id="schedTemp" value="22" min="16" max="31" step="0.5">
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">Fan</div>
+        <select class="sel-inp" id="schedFan"></select>
+      </div>
+    </div>
+    <div class="sched-error" id="schedError"></div>
+    <button class="save-btn" onclick="saveSchedule()">Kaydet</button>
+    <button class="del-btn gizli" id="delBtn" onclick="delSched()">Programı sil</button>
+    <button class="cancel-btn" onclick="closeModal()">İptal</button>
+  </div>
+</div>
+
+<!-- ══════════ SİRİ KURULUM SİHİRBAZI ══════════ -->
+<div class="modal-bg" id="sihirbazBg" onclick="if(event.target===this)sihirbazKapat()">
+  <div class="modal">
+    <div class="modal-title">Siri kurulumu</div>
+    <div id="sihirbazIc"></div>
+    <button class="cancel-btn" onclick="sihirbazKapat()">Kapat</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<div class="bottomnav">
+  <button class="nbtn active" id="nb0" onclick="switchTab(0)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Kontrol<div class="nbar"></div></button>
+  <button class="nbtn" id="nb1" onclick="switchTab(1)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Program<div class="nbar"></div></button>
+  <button class="nbtn" id="nb2" onclick="switchTab(2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Sistem<div class="nbar"></div></button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════
+//  Bağlantı bilgisi: kurulumda verilen link (#k=...) veya yapıştırılan kod.
+//  Hiçbir adres/kimlik bu dosyaya gömülü değildir.
+// ══════════════════════════════════════════════════════════════════════════
+const CFG_KEY='melcloud_cfg', CAPS_KEY='melcloud_caps';
+function kodCoz(k){k=k.trim().replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';return JSON.parse(decodeURIComponent(escape(atob(k))));}
+function kodUret(c){const o={i:c.i,w:c.w,m:c.m};if(c.u){o.u=c.u;o.p=c.p}return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function cfgOku(){
+  const m=location.hash.match(/[#&]k=([^&]+)/);
+  if(m){try{const c=kodCoz(m[1]);if(c.i&&c.w){localStorage.setItem(CFG_KEY,JSON.stringify(c));return c;}}catch(e){}}
+  try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null');}catch(e){return null;}
+}
+function kodIleBaglan(){
+  let v=document.getElementById('setupKod').value.trim();
+  const m=v.match(/k=([^&\s]+)/); if(m)v=m[1];
+  try{const c=kodCoz(v);if(!c.i||!c.w)throw 0;localStorage.setItem(CFG_KEY,JSON.stringify(c));location.hash='k='+kodUret(c);location.reload();}
+  catch(e){document.getElementById('setupHata').textContent='Kod çözülemedi. Linkin tamamını kopyaladığından emin ol.';}
+}
+function linkPaylas(){
+  const l=location.origin+location.pathname+'#k='+kodUret(cfg);
+  if(navigator.share)navigator.share({title:'Klima',url:l}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast('Link kopyalandı','ok'));
+  else prompt('Linki kopyala:',l);
+}
+function buTelefondanKaldir(){
+  if(!confirm('Bu telefondaki bağlantı bilgisi silinecek. Tekrar eklemek için link gerekir. Devam?'))return;
+  localStorage.removeItem(CFG_KEY);localStorage.removeItem(CAPS_KEY);location.href=location.pathname;
+}
+
+const cfg=cfgOku();
+if(cfg&&!location.hash.includes('k='))history.replaceState(null,'','#k='+kodUret(cfg)); // ana ekrana eklenince de çalışsın
+
+// ── Durum ──
+let ac={power:false,mode:'COOL',setTemp:null,fan:'AUTO',vane:'AUTO',wideVane:'|',roomTemp:null,outTemp:null,humidity:null,sensorTemp:null,
+        iSee:false,operating:false,cn105:null,uptime:null,rssi:null,compFreq:null,errCode:0};
+let caps=null; try{caps=JSON.parse(localStorage.getItem(CAPS_KEY)||'null');}catch(e){}
+let prg={on:true,list:[]}, prgGeldi=false;
+let brokerOk=false, cihazOn=null, sonDurumAn=0;
+let logs=[];
+
+// ── MQTT ──
+let client=null, B='';
+if(!cfg){document.getElementById('setup').classList.remove('gizli');}
+else{
+  B='melcloud/'+cfg.i+'/';
+  document.getElementById('sysId').textContent=cfg.i;
+  client=mqtt.connect(cfg.w,{clientId:'app_'+Math.random().toString(36).slice(2,10),username:cfg.u||undefined,password:cfg.p||undefined,
+                              clean:true,reconnectPeriod:3000,connectTimeout:8000});
+  client.on('connect',()=>{
+    brokerOk=true;renderConn();
+    // Retained mesajlara güvenme: cihazdan her şeyi yeniden iste (eksik kalırsa 5 sn'de bir tekrar)
+    client.subscribe([B+'st',B+'caps',B+'prg',B+'log',B+'on',B+'ses',B+'cevap'],()=>senkIste(0));
+  });
+  client.on('close',()=>{brokerOk=false;renderConn();});
+  client.on('offline',()=>{brokerOk=false;renderConn();});
+  client.on('message',mesaj);
+}
+let capsGeldi=false;
+function senkIste(n){
+  if(!brokerOk||(capsGeldi&&prgGeldi)||n>6)return;
+  client.publish(B+'cmd',JSON.stringify({senk:1}),{qos:1});
+  setTimeout(()=>senkIste(n+1),5000);
+}
+function send(o){
+  if(!client||!brokerOk){toast('Sunucuya bağlı değil','err');return false;}
+  lock(...Object.keys(o));client.publish(B+'cmd',JSON.stringify(o),{qos:1});return true;
+}
+function mesaj(t,p){
+  const s=p.toString(), k=t.slice(B.length);
+  if(k==='log'){addLog(s);return;}
+  if(k==='on'){cihazOn=s==='1';renderConn();return;}
+  if(k==='cevap'){sesCevapGeldi(s);return;}
+  let d;try{d=JSON.parse(s);}catch(e){return;}
+  if(k==='ses'){ses=d;renderSes();return;}
+  if(k==='caps'){caps=d;capsGeldi=true;localStorage.setItem(CAPS_KEY,s);renderCaps();renderAll();return;}
+  if(k==='prg'){prg={on:d.on!==false,list:d.list||[]};prgGeldi=true;prgOnaylandi();renderSchedules();return;}
+  if(k==='st'){
+    for(const f of ['power','mode','setTemp','fan','vane','wideVane'])if(!locked(f)&&d[f]!=null)ac[f]=d[f];
+    for(const f of ['roomTemp','outTemp','humidity','sensorTemp','operating','compFreq','errCode','cn105','uptime','rssi','iSee','inputW','kWh','ver','ip','saat','model','marka','zmn'])ac[f]=d[f]!=null?d[f]:(['outTemp','humidity','sensorTemp','inputW','kWh','zmn'].includes(f)?null:ac[f]);
+    if(d.prgOn!=null)prg.on=d.prgOn;
+    sonDurumAn=Date.now();cihazOn=true;renderAll();renderConn();
+    setStatus('Güncellendi · '+new Date().toLocaleTimeString('tr-TR'));
+  }
+}
+
+// ── Kilitler (gönderilen değer, cihazdan onay gelene kadar ekranda kalsın) ──
+const locks={};
+function lock(...fs){fs.forEach(f=>{clearTimeout(locks[f]);locks[f]=setTimeout(()=>delete locks[f],6000);});}
+function locked(f){return !!locks[f];}
+
+// ── Yetenekler ──
+const MODLAR=['HEAT','COOL','AUTO','DRY','FAN'];
+function capVar(k){return !caps||caps[k]!==false;}
+function modVar(m){return m==='COOL'||(m==='HEAT'&&capVar('heat'))||(m==='AUTO'&&capVar('auto'))||(m==='DRY'&&capVar('dry'))||(m==='FAN'&&capVar('fan'));}
+function fanlar(){return caps&&caps.fans&&caps.fans.length?caps.fans:['AUTO','QUIET','1','2','3','4'];}
+const FAN_AD={AUTO:'Oto',QUIET:'Sessiz'};
+function aralik(m){
+  const t=caps&&caps.t; let r=[16,31];
+  if(t){if(m==='COOL'||m==='DRY')r=t.c;else if(m==='HEAT')r=t.h;else if(m==='AUTO')r=t.a;}
+  return r||[16,31];
+}
+function adim(){return caps&&caps.step?caps.step:0.5;}
+function renderCaps(){
+  const g=document.getElementById('modeGrid');let n=0;
+  MODLAR.forEach(m=>{const v=modVar(m);document.getElementById('m'+m).classList.toggle('gizli',!v);if(v)n++;});
+  g.style.gridTemplateColumns='repeat('+n+',1fr)';
+  const fp=document.getElementById('fanPills');
+  fp.innerHTML=fanlar().map(f=>'<button class="pbtn" data-f="'+f+'" onclick="setFan(\''+f+'\')">'+(FAN_AD[f]||f)+'</button>').join('');
+  document.getElementById('secVane').classList.toggle('gizli',!(caps&&caps.vane!==false));
+  document.getElementById('vSWING').classList.toggle('gizli',!capVar('swing'));
+  document.getElementById('secWVane').classList.toggle('gizli',!(caps&&caps.wvane===true));
+  document.getElementById('boxIsee').classList.toggle('gizli',!(caps&&caps.isee===true));
+  const marka=(caps&&caps.marka)||ac.marka||'Mitsubishi Electric', model=(caps&&caps.model)||ac.model||(cfg&&cfg.m)||'—';
+  document.getElementById('markaTxt').textContent=marka;document.getElementById('modelTxt').textContent=model;
+  const mi=document.getElementById('markaInp'),mo=document.getElementById('modelInp');
+  if(document.activeElement!==mi)mi.value=marka;if(document.activeElement!==mo)mo.value=model==='—'?'':model;
+  renderOzellikler();
+}
+
+// ── Aksiyonlar ──
+function togglePower(){ac.power=!ac.power;if(send({power:ac.power}))renderPower();}
+let tTimer=null,tInterval=null;
+function startChg(d,e){if(e&&e.type==='touchstart')e.preventDefault();changeTemp(d);tInterval=setInterval(()=>changeTemp(d),180);}
+function stopChg(){clearInterval(tInterval);tInterval=null;}
+function changeTemp(d){
+  if(ac.setTemp==null)return;
+  const [mn,mx]=aralik(ac.mode),st=adim();
+  ac.setTemp=Math.round(Math.min(mx,Math.max(mn,ac.setTemp+d*st))/st)*st;
+  lock('setTemp');renderTemp();
+  clearTimeout(tTimer);tTimer=setTimeout(()=>send({setTemp:ac.setTemp}),400);
+}
+function setMode(s){ac.mode=s;if(send({mode:s})){renderMode();renderPower();updateArc();}}
+function setFan(s){ac.fan=s;if(send({fan:s}))renderFan();}
+function setVane(v){ac.vane=v;if(send({vane:v}))renderVane();}
+function setWVane(v){ac.wideVane=v;if(send({wideVane:v}))renderWVane();}
+
+// ── Render ──
+const ARC_C=553.3,ARC_LEN=415.0,ARC_COLORS={HEAT:'#d84315',COOL:'#1565c0',DRY:'#6a1b9a',FAN:'#00695c',AUTO:'#4527a0'};
+const MCOL={HEAT:'heat',COOL:'cool',DRY:'dry',FAN:'fan',AUTO:'auto'};
+const MNAME={HEAT:'Isıtma',COOL:'Soğutma',DRY:'Kurutma',FAN:'Fan',AUTO:'Otomatik'};
+const MICO={HEAT:'☀',COOL:'❄',DRY:'💧',FAN:'💨',AUTO:'↻'};
+function calcFeelsLike(T,RH){if(T==null||RH==null)return null;const e=(RH/100)*6.105*Math.exp(17.27*T/(237.7+T));return T+0.33*e-4.0;}
+function updateArc(){
+  if(ac.setTemp==null)return;
+  const pct=(Math.min(31,Math.max(16,ac.setTemp))-16)/15,el=document.getElementById('arcFill');
+  el.style.strokeDasharray=(pct*ARC_LEN)+' '+ARC_C;el.setAttribute('stroke',ARC_COLORS[ac.mode]||'#1565c0');
+}
+function renderAll(){renderPower();renderTemp();renderMode();renderFan();renderVane();renderWVane();renderInfo();renderSystem();renderSonraki();renderZmn();}
+function renderZmn(){const z=ac.zmn,c=document.getElementById('zmnChip');c.classList.toggle('show',!!z);
+  if(z)document.getElementById('zmnTxt').textContent='⏱ '+sureMetni(z.dk)+' sonra '+(z.ac?'açılacak':'kapanacak');}
+function sureMetni(dk){return dk>=60?Math.floor(dk/60)+' sa'+(dk%60?' '+dk%60+' dk':''):dk+' dk';}
+function renderPower(){
+  document.getElementById('pwrBtn').classList.toggle('on',ac.power);
+  const t=document.getElementById('pwrTxt');t.textContent=ac.power?'AÇIK':'KAPALI';t.className='pwr-status'+(ac.power?' on':'');
+  const c=document.getElementById('modeChip');c.textContent=(MICO[ac.mode]||'')+' '+(MNAME[ac.mode]||ac.mode);c.className='mode-chip '+(MCOL[ac.mode]||'');
+}
+function f1(v){return(adim()<1?v.toFixed(1):Math.round(v));}
+function renderTemp(){
+  document.getElementById('setVal').innerHTML=(ac.setTemp!=null?f1(ac.setTemp):'--')+'<sub>°</sub>';
+  document.getElementById('roomTxt').textContent='Oda: '+(ac.roomTemp!=null&&ac.roomTemp>-50?ac.roomTemp.toFixed(1)+'°':'--°');
+  const hum=ac.humidity!=null, fl=calcFeelsLike(ac.sensorTemp,ac.humidity);
+  document.getElementById('boxHum').classList.toggle('gizli',!hum);
+  document.getElementById('boxFeels').classList.toggle('gizli',fl==null);
+  document.getElementById('boxOut').classList.toggle('gizli',ac.outTemp==null);
+  if(hum)document.getElementById('humVal').textContent=Math.round(ac.humidity)+'%';
+  if(fl!=null)document.getElementById('feelsVal').textContent=fl.toFixed(1)+'°';
+  if(ac.outTemp!=null)document.getElementById('outVal').textContent=ac.outTemp.toFixed(1)+'°';
+  document.getElementById('subRow').classList.toggle('gizli',!hum&&fl==null&&ac.outTemp==null);
+  updateArc();
+}
+function renderMode(){MODLAR.forEach(m=>{document.getElementById('m'+m).className='mbtn'+(ac.mode===m?' sel-'+MCOL[m]:'')+(modVar(m)?'':' gizli');});}
+function renderFan(){document.querySelectorAll('#fanPills .pbtn').forEach(b=>b.classList.toggle('sel',b.dataset.f===ac.fan));}
+function renderVane(){['AUTO','1','2','3','4','5','SWING'].forEach(v=>{const e=document.getElementById('v'+v);if(e)e.classList.toggle('sel',ac.vane===v);});}
+function renderWVane(){['<<','<','|','>','>>','<>','SWING'].forEach(v=>{const e=document.getElementById('w'+v);if(e)e.classList.toggle('sel',ac.wideVane===v);});}
+function renderInfo(){
+  const c=document.getElementById('ivComp');c.textContent=ac.operating?'Çalışıyor'+(ac.compFreq?' · '+ac.compFreq+' Hz':''):'Beklemede';c.style.color=ac.operating?'var(--heat)':'var(--sub)';
+  const n=document.getElementById('ivCn');n.textContent=ac.cn105==null?'—':(ac.cn105?'Bağlı':'Yok');n.style.color=ac.cn105?'var(--on)':'#c62828';
+  const i=document.getElementById('ivIsee');i.textContent=ac.iSee?'Aktif':'Pasif';i.style.color=ac.iSee?'var(--on)':'var(--sub)';
+  const hasErr=ac.errCode!=null&&ac.errCode!==0;
+  document.getElementById('ivErr').textContent=hasErr?('0x'+ac.errCode.toString(16).toUpperCase()):'Normal';
+  document.getElementById('ivErrBox').className='ibox '+(hasErr?'err-bad':'err-ok');
+  document.getElementById('boxW').classList.toggle('gizli',ac.inputW==null);
+  document.getElementById('boxKwh').classList.toggle('gizli',ac.kWh==null);
+  if(ac.inputW!=null)document.getElementById('ivW').textContent=ac.inputW+' W';
+  if(ac.kWh!=null)document.getElementById('ivKwh').textContent=ac.kWh+' kWh';
+}
+function renderSystem(){
+  if(ac.uptime!=null){const s=ac.uptime,g=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    document.getElementById('sysUptime').textContent=g>0?g+'g '+h+'s':(h>0?h+'s '+m+'d':m+'d');}
+  if(ac.rssi!=null)document.getElementById('sysRssi').textContent=ac.rssi+' dBm';
+  if(ac.ver)document.getElementById('sysVer').textContent='v'+ac.ver;
+  if(ac.ip)document.getElementById('sysIp').textContent=ac.ip;
+  document.getElementById('sysSaat').textContent=ac.saat||'senkron yok';
+}
+function renderConn(){
+  const bayat=sonDurumAn&&Date.now()-sonDurumAn>60000;
+  if(!brokerOk)setConn('err','Bağlantı yok');
+  else if(cihazOn===false)setConn('err','Cihaz kapalı');
+  else if(bayat)setConn('warn','Yanıt yok');
+  else if(sonDurumAn)setConn('ok','Çevrimiçi');
+  else setConn('','Bekleniyor');
+}
+setInterval(renderConn,10000);
+function setConn(s,l){document.getElementById('connDot').className='conn-dot '+s;document.getElementById('connTxt').textContent=l;}
+function setStatus(t){document.getElementById('statusBar').textContent=t;}
+let toastT=null;
+function toast(m,tip){const e=document.getElementById('toast');e.textContent=m;e.className='toast show '+(tip||'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='toast',2600);}
+
+// ── Log ──
+function addLog(msg){logs.unshift(new Date().toLocaleTimeString('tr-TR')+' · '+msg);if(logs.length>40)logs.length=40;
+  const w=document.getElementById('logWrap');w.innerHTML=logs.map(l=>'<div class="log-line">'+esc(l)+'</div>').join('');
+  if(/^OTA (tamam|HATA)|^Yeni sürüm|^Program reddedildi/.test(msg))toast(msg,/HATA|reddedildi|dönülüyor/.test(msg)?'err':'ok');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── Sistem: model, özellikler, OTA ──
+function modelKaydet(){
+  const ma=document.getElementById('markaInp').value.trim(),mo=document.getElementById('modelInp').value.trim();
+  if(!mo){toast('Model boş olamaz','err');return;}
+  if(send({marka:ma||'Mitsubishi Electric',model:mo})){cfg.m=mo;localStorage.setItem(CFG_KEY,JSON.stringify(cfg));toast('Kaydedildi','ok');}
+}
+const OZELLIKLER=[['heat','Isıtma modu'],['dry','Kurutma modu'],['fan','Fan modu'],['auto','Otomatik mod'],['vane','Dikey kanat'],['swing','Dikey salınım'],['wvane','Yatay kanat'],['isee','i-see sensörü']];
+const FAN_SECENEK={'':'Otomatik','["AUTO","1","2","3"]':'Oto + 3 hız','["AUTO","1","2","3","4"]':'Oto + 4 hız','["AUTO","QUIET","1","2","3","4"]':'Oto + Sessiz + 4 hız','["1","2","3","4"]':'4 hız (otosuz)'};
+function renderOzellikler(){
+  if(!caps)return;
+  const oto=caps.oto||{},elle=caps.elle||{};
+  document.getElementById('capsKaynak').textContent=caps.kaynak==='cihaz'?'klimadan okundu':'tahmini';
+  let h=OZELLIKLER.map(([k,ad])=>{
+    const v=elle[k]===true?'1':elle[k]===false?'0':'';
+    return '<div class="ozellik"><div><b>'+ad+'</b><small>Algılanan: '+(oto[k]===false?'Yok':'Var')+'</small></div>'+
+      '<select onchange="ozellikDegis(\''+k+'\',this.value)"><option value=""'+(v===''?' selected':'')+'>Otomatik</option>'+
+      '<option value="1"'+(v==='1'?' selected':'')+'>Göster</option><option value="0"'+(v==='0'?' selected':'')+'>Gizle</option></select></div>';
+  }).join('');
+  const fv=elle.fans?JSON.stringify(elle.fans):'';
+  h+='<div class="ozellik"><div><b>Fan hızları</b><small>Şu an: '+fanlar().map(f=>FAN_AD[f]||f).join(', ')+'</small></div><select onchange="fanDegis(this.value)">'+
+     Object.entries(FAN_SECENEK).map(([k,ad])=>'<option value=\''+k+'\''+(k===fv?' selected':'')+'>'+ad+'</option>').join('')+'</select></div>';
+  document.getElementById('ozellikList').innerHTML=h;
+}
+function ozellikDegis(k,v){send({caps:{[k]:v===''?null:v==='1'}});}
+function fanDegis(v){send({caps:{fans:v?JSON.parse(v):null}});}
+function sendOTA(){
+  const url=document.getElementById('otaUrl').value.trim();
+  if(!/^https?:\/\/.+\.bin(\?.*)?$/i.test(url)){toast('Geçerli bir .bin adresi gir','err');return;}
+  if(!confirm('Firmware güncellenecek, cihaz ~30 sn çevrimdışı kalacak. Devam?'))return;
+  if(send({ota:url})){addLog('OTA gönderildi → '+url);document.getElementById('otaUrl').value='';}
+}
+
+// ── Sekmeler ──
+const TAB_IDS=['tabControl','tabSchedule','tabSystem'];
+function switchTab(i){TAB_IDS.forEach((id,j)=>{document.getElementById(id).classList.toggle('active',j===i);document.getElementById('nb'+j).classList.toggle('active',j===i);});window.scrollTo(0,0);}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  HAFTALIK PROGRAM — liste cihazda tutulur; burada düzenlenip tamamı gönderilir.
+//  Biçim: {g: gün bit maskesi (bit0=Pazar), s: dakika, a: 1/0, m: mod, t: °C, f: fan, e: 1/0}
+// ══════════════════════════════════════════════════════════════════════════
+const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'], GUN_SIRA=[1,2,3,4,5,6,0];
+let duzenlenen=-1, selDays=new Set(), selPower=true, prgBekleyen=null, prgOnayli=[];
+const hhmm=dk=>String(Math.floor(dk/60)).padStart(2,'0')+':'+String(dk%60).padStart(2,'0');
+function gunMetni(g){
+  if((g&127)===127)return 'Her gün';if((g&127)===62)return 'Hafta içi';if((g&127)===65)return 'Hafta sonu';
+  return GUN_SIRA.filter(d=>g&(1<<d)).map(d=>GUN[d]).join(', ');
+}
+function islemMetni(p){return p.a?'Aç · '+(MNAME[p.m]||p.m)+' · '+p.t+'°'+(p.f?' · Fan '+(FAN_AD[p.f]||p.f):''):'Kapat';}
+function renderSchedules(){
+  const list=document.getElementById('schedList');
+  document.getElementById('prgTgl').classList.toggle('on',prg.on);
+  document.getElementById('prgDurumTxt').textContent=prg.on?'Program açık':'Program duraklatıldı';
+  if(!prgGeldi){list.innerHTML='<div class="no-sched">Cihazdan program listesi bekleniyor…</div>';return;}
+  if(!prg.list.length){list.innerHTML='<div class="no-sched">Henüz program yok.<br>+ butonuyla ekle.</div>';renderSonraki();return;}
+  const sira=prg.list.map((p,i)=>({p,i})).sort((a,b)=>a.p.s-b.p.s);
+  list.innerHTML=sira.map(({p,i})=>
+    '<div class="sched-item'+(p.e?'':' inactive')+'" onclick="openModal('+i+')"><div>'+
+    '<div class="sched-time">'+hhmm(p.s)+'</div>'+
+    '<div class="sched-days">'+GUN_SIRA.map(d=>'<span class="'+(p.g&(1<<d)?'on':'')+'">'+GUN[d]+'</span>').join('')+'</div>'+
+    '<div class="sched-info">'+islemMetni(p)+'</div></div>'+
+    '<button class="tgl'+(p.e?' on':'')+'" onclick="event.stopPropagation();toggleSched('+i+')"></button></div>').join('');
+  renderSonraki();
+}
+function renderSonraki(){
+  const e=document.getElementById('prgSonraki');
+  if(!prg.on){e.textContent='Programlar çalışmaz';return;}
+  const now=new Date(),simdi=now.getDay()*1440+now.getHours()*60+now.getMinutes();
+  let en=null;
+  prg.list.forEach(p=>{if(!p.e)return;for(let d=0;d<7;d++)if(p.g&(1<<d)){let fark=(d*1440+p.s-simdi+10080)%10080;if(fark===0)fark=10080;if(!en||fark<en.fark)en={fark,p,d};}});
+  if(!en){e.textContent=(ac.saat?'Cihaz saati '+ac.saat:'')||'Etkin program yok';return;}
+  const gun=en.fark<1440-(simdi%1440)?'Bugün':(en.fark<2880-(simdi%1440)?'Yarın':GUN[en.d]);
+  e.textContent='Sonraki: '+gun+' '+hhmm(en.p.s)+' · '+islemMetni(en.p)+(ac.saat?'  (cihaz '+ac.saat+')':'');
+}
+setInterval(renderSonraki,30000);
+
+function prgGonder(yeni){
+  if(cihazOn===false){toast('Cihaz çevrimdışı — kaydedilemedi','err');return false;}
+  prgOnayli=JSON.parse(JSON.stringify(prg.list));
+  if(!send({prg:yeni}))return false;
+  prg.list=yeni;renderSchedules();
+  clearTimeout(prgBekleyen);
+  prgBekleyen=setTimeout(()=>{prgBekleyen=null;prg.list=prgOnayli;renderSchedules();toast('Cihaz yanıt vermedi, kaydedilmedi','err');},7000);
+  return true;
+}
+function prgOnaylandi(){if(prgBekleyen){clearTimeout(prgBekleyen);prgBekleyen=null;toast('Cihaza kaydedildi ✓','ok');}}
+function prgAcKapa(){send({prgOn:!prg.on});prg.on=!prg.on;renderSchedules();}
+function toggleSched(i){const y=JSON.parse(JSON.stringify(prg.list));y[i].e=y[i].e?0:1;prgGonder(y);}
+
+function gunlerCiz(){
+  document.getElementById('dayGrid').innerHTML=GUN_SIRA.map(d=>'<button class="day-btn'+(selDays.has(d)?' sel':'')+'" onclick="gunSec('+d+')">'+GUN[d]+'</button>').join('');
+}
+function gunSec(d){selDays.has(d)?selDays.delete(d):selDays.add(d);gunlerCiz();}
+function gunHazir(a){selDays=new Set(a);gunlerCiz();}
+function schedTempSinir(){
+  const m=document.getElementById('schedMode').value,[mn,mx]=aralik(m),t=document.getElementById('schedTemp');
+  t.min=mn;t.max=mx;t.step=adim();
+}
+function openModal(i){
+  if(!prgGeldi){toast('Cihazdan program listesi henüz gelmedi','err');return;}
+  duzenlenen=i;
+  const p=i>=0?prg.list[i]:{g:62,s:420,a:1,m:modVar('HEAT')?'HEAT':'COOL',t:22,f:'',e:1};
+  document.getElementById('modalTitle').textContent=i>=0?'Programı Düzenle':'Program Ekle';
+  document.getElementById('delBtn').classList.toggle('gizli',i<0);
+  selDays=new Set(GUN_SIRA.filter(d=>p.g&(1<<d)));gunlerCiz();
+  document.getElementById('schedTime').value=hhmm(p.s);
+  document.getElementById('schedMode').innerHTML=MODLAR.filter(modVar).map(m=>'<option value="'+m+'"'+(m===p.m?' selected':'')+'>'+MNAME[m]+'</option>').join('');
+  document.getElementById('schedFan').innerHTML='<option value="">Değiştirme</option>'+fanlar().map(f=>'<option value="'+f+'"'+(f===p.f?' selected':'')+'>'+(FAN_AD[f]||f)+'</option>').join('');
+  document.getElementById('schedTemp').value=p.t;schedTempSinir();
+  document.getElementById('schedError').classList.remove('show');
+  selectSchedPower(!!p.a);
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+function selectSchedPower(on){
+  selPower=on;
+  document.getElementById('powBtnOn').className='pow-btn'+(on?' sel-on':'');
+  document.getElementById('powBtnOff').className='pow-btn'+(!on?' sel-off':'');
+  document.getElementById('powBtnOn').textContent=on?'✓ Aç':'Aç';
+  document.getElementById('powBtnOff').textContent=!on?'✓ Kapat':'Kapat';
+  document.getElementById('modalModeRow').style.display=on?'block':'none';
+}
+function hata(m){const e=document.getElementById('schedError');e.textContent=m;e.classList.add('show');}
+function saveSchedule(){
+  if(!selDays.size)return hata('En az bir gün seç.');
+  const tv=document.getElementById('schedTime').value;if(!tv)return hata('Saat seç.');
+  const [hh,mm]=tv.split(':').map(Number),s=hh*60+mm;
+  let g=0;selDays.forEach(d=>g|=1<<d);
+  const m=document.getElementById('schedMode').value,[mn,mx]=aralik(m);
+  let t=parseFloat(document.getElementById('schedTemp').value);
+  if(selPower&&(isNaN(t)||t<mn||t>mx))return hata('Sıcaklık '+mn+'–'+mx+'° arasında olmalı.');
+  const yeni={g,s,a:selPower?1:0,m,t:selPower?t:22,f:selPower?document.getElementById('schedFan').value:'',e:duzenlenen>=0?prg.list[duzenlenen].e:1};
+  const cakisan=prg.list.findIndex((p,i)=>i!==duzenlenen&&p.s===s&&(p.g&g));
+  if(cakisan>=0)return hata('Aynı gün ve saatte başka bir program var ('+hhmm(s)+', '+gunMetni(prg.list[cakisan].g&g)+').');
+  const y=JSON.parse(JSON.stringify(prg.list));
+  if(duzenlenen>=0)y[duzenlenen]=yeni;else{if(y.length>=24)return hata('En fazla 24 program eklenebilir.');y.push(yeni);}
+  if(prgGonder(y))closeModal();
+}
+function delSched(){
+  if(duzenlenen<0||!confirm('Bu program silinsin mi?'))return;
+  const y=JSON.parse(JSON.stringify(prg.list));y.splice(duzenlenen,1);
+  if(prgGonder(y))closeModal();
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  SESLİ KOMUT
+//   Mikrofon: tarayıcının konuşma tanıması → MQTT {"soz":"..."} → cihaz çözer → "cevap" konusu
+//   Siri:     Kestirme → ntfy (/<konu>) → cihaz → ntfy (/<konu>-c) → Siri okur
+//   Kapsam/izinler cihazda tutulur ve iki kanala da uygulanır.
+// ══════════════════════════════════════════════════════════════════════════
+let ses=null;
+const I={GUC:1,MOD:2,SIC:4,FAN:8,KANAT:16,ZAMAN:32,PROG:64,DURUM:128};
+const IZINLER=[
+  [I.GUC,'Açma / kapama','klimayı aç'],[I.SIC,'Sıcaklık','24 derece yap'],[I.MOD,'Mod değiştirme','ısıt, soğut'],
+  [I.FAN,'Fan hızı','fanı sessize al'],[I.KANAT,'Kanat yönü','kanatları aşağı çevir'],[I.ZAMAN,'Zamanlayıcı','1 saat sonra kapat'],
+  [I.PROG,'Haftalık program','programı durdur'],[I.DURUM,'Durum sorma','klima açık mı']];
+const PROFILLER=[['Tam yetki',255],['Günlük',I.GUC|I.SIC|I.FAN|I.ZAMAN|I.DURUM],['Sadece aç / kapat',I.GUC|I.ZAMAN|I.DURUM],['Sadece bilgi',I.DURUM]];
+const BILDIRIMLER=[[1,'Hata kodu oluşunca','Arıza erken fark edilir'],[2,'Program çalışınca','"Program çalıştı: 07:00 aç…"'],
+  [4,'Kumandayla değiştirilince','Evde biri ayarı değiştirdiğinde'],[8,'Zamanlayıcı çalışınca','"Zamanlayıcı: klima kapatıldı"']];
+const ORNEKLER=[[I.GUC,'Klimayı aç'],[I.GUC,'Klimayı kapat'],[I.SIC,'24 derece yap'],[I.SIC,'İki derece artır'],[I.MOD,'Odayı ısıt'],
+  [I.MOD,'Soğutmaya al, 23 derece'],[I.FAN,'Fanı sessize al'],[I.FAN,'Fan en hızlı'],[I.KANAT,'Kanatları aşağı çevir'],
+  [I.ZAMAN,'1 saat sonra kapat'],[I.ZAMAN,'Yarım saat çalıştır'],[I.ZAMAN,"Saat 7'de aç"],[I.ZAMAN,"Klimayı kapat, sabah 7'de aç"],
+  [I.ZAMAN,'Zamanlayıcıyı iptal et'],[I.PROG,'Programı durdur'],[I.DURUM,'Klima açık mı?'],[I.DURUM,'Oda kaç derece?']];
+const sesUrl=()=>'https://'+ses.srv+'/'+ses.konu;
+
+function sesAyar(o){
+  if(!ses)return;
+  Object.assign(ses,o);renderSes();               // iyimser güncelleme; cihaz "ses" konusunu yeniden yayınlar
+  send({ses:o});
+}
+function sesYenile(){
+  if(!confirm('Yeni bir gizli adres üretilecek. Kurulu Siri kısayolu çalışmaz hale gelir; adresleri kısayolda güncellemen gerekir. Devam?'))return;
+  send({sesYeni:true});toast('Yeni adres üretiliyor…');
+}
+function sesOkuDegis(){localStorage.setItem('melcloud_oku',sesOku()?'0':'1');renderSes();}
+function sesOku(){return localStorage.getItem('melcloud_oku')!=='0';}
+
+function renderSes(){
+  const sec=document.getElementById('secSes');
+  if(!ses){sec.style.opacity=.5;document.getElementById('sesDurum').textContent='cihazdan bekleniyor';return;}
+  sec.style.opacity=1;
+  const d=document.getElementById('sesDurum');
+  d.textContent=!ses.siri?'Siri kapalı':ses.bagli?'● Siri hazır':(ses.kod===429?'ntfy sınırı — bekleniyor':'Siri bağlanıyor…');
+  d.style.color=!ses.siri?'var(--sub)':ses.bagli?'var(--on)':'#d97706';
+  document.getElementById('sesSiriTgl').classList.toggle('on',ses.siri);
+  document.getElementById('sesSiriAlt').textContent=ses.siri?'Siri kısayolu ve uzaktan komutlar dinleniyor':'Kapalıyken sadece uygulamadaki mikrofon çalışır';
+  // profil çipleri
+  const p=PROFILLER.find(x=>x[1]===ses.izin);
+  document.getElementById('sesProfil').innerHTML=PROFILLER.map(([ad,v])=>
+    '<button class="chip'+(v===ses.izin?' sel':'')+'" onclick="sesAyar({izin:'+v+'})">'+ad+'</button>').join('')+
+    (p?'':'<span class="chip sel ozel">Özel</span>');
+  // izin anahtarları (klimada olmayan özellik gizlenir)
+  const kanatVar=!caps||caps.vane!==false||caps.wvane===true;
+  document.getElementById('sesIzinler').innerHTML=IZINLER.filter(([b])=>b!==I.KANAT||kanatVar).map(([b,ad,ornek])=>
+    '<div class="satir"><div><b>'+ad+'</b><small>“'+ornek+'”</small></div><button class="tgl'+(ses.izin&b?' on':'')+'" onclick="sesAyar({izin:ses.izin^'+b+'})"></button></div>').join('');
+  // sıcaklık sınırı
+  const opt=(sec)=>{let h='';for(let t=16;t<=31;t++)h+='<option value="'+t+'"'+(t===Math.round(sec)?' selected':'')+'>'+t+'°</option>';return h;};
+  document.getElementById('sesMin').innerHTML=opt(ses.min);document.getElementById('sesMax').innerHTML=opt(ses.max);
+  document.getElementById('sesAdim').value=String(ses.adim);
+  document.getElementById('sesDetay').value=ses.detay?'1':'0';
+  document.getElementById('sesOkuTgl').classList.toggle('on',sesOku());
+  // bildirimler
+  document.getElementById('sesBildirim').innerHTML=BILDIRIMLER.map(([b,ad,alt])=>
+    '<div class="satir"><div><b>'+ad+'</b><small>'+alt+'</small></div><button class="tgl'+(ses.bil&b?' on':'')+'" onclick="sesAyar({bil:ses.bil^'+b+'})"></button></div>').join('');
+  const bk=ses.konu+'-b';
+  document.getElementById('bildirimAbone').innerHTML=ses.bil?
+    '<p class="not">Bildirimleri almak için telefona <b>ntfy</b> uygulamasını kur (App Store / Play Store, ücretsiz), + ile şu konuya abone ol:</p>'+
+    kopyaKutu(bk)+'<p class="not">Sunucu: '+esc(ses.srv)+' (varsayılan)</p>':'';
+  // örnekler
+  document.getElementById('sesOrnek').innerHTML=ORNEKLER.filter(([b])=>ses.izin&b).map(([,t])=>'<span>'+esc(t)+'</span>').join('')||
+    '<p class="not">Hiçbir izin açık değil.</p>';
+}
+
+let kopyaSay=0;
+function kopyaKutu(t){const id='kp'+(kopyaSay++);return '<div class="kopya"><code id="'+id+'">'+esc(t)+'</code><button onclick="kopyala(\''+id+'\',this)">Kopyala</button></div>';}
+function kopyala(id,btn){
+  const t=document.getElementById(id).textContent;
+  const bitti=()=>{const o=btn.textContent;btn.textContent='✓';setTimeout(()=>btn.textContent=o,1500);};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(bitti,()=>prompt('Kopyala:',t));else prompt('Kopyala:',t);
+}
+
+// ── Mikrofon (uygulama içi, kurulumsuz) ──
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let tanima=null,cevapT=null,gizleT=null;
+function sesCevapGoster(t,kalici){
+  const e=document.getElementById('sesCevap');e.textContent=t;e.classList.add('show');
+  clearTimeout(gizleT);if(!kalici)gizleT=setTimeout(()=>e.classList.remove('show'),12000);
+}
+function konus(t){
+  if(!sesOku()||!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function yaziIleSor(){const t=prompt('Komutunu yaz (klavyenin mikrofonuyla da söyleyebilirsin):','');if(t&&t.trim())sozGonder(t.trim());}
+function mikrofon(){
+  if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // iOS: sesi dokunuşla aç
+  if(!SR){yaziIleSor();return;}
+  if(tanima){tanima.stop();return;}
+  const btn=document.getElementById('micBtn');
+  let son='',hata=false;
+  tanima=new SR();tanima.lang='tr-TR';tanima.interimResults=true;tanima.maxAlternatives=1;tanima.continuous=false;
+  tanima.onresult=e=>{son=Array.from(e.results).map(r=>r[0].transcript).join(' ');sesCevapGoster('“'+son+'”',true);};
+  tanima.onerror=e=>{hata=true;if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Mikrofon izni yok — yazarak dene','err');setTimeout(yaziIleSor,300);}
+    else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Ses tanınamadı ('+e.error+')','err');};
+  tanima.onend=()=>{btn.classList.remove('dinliyor');tanima=null;
+    if(son.trim())sozGonder(son.trim());else{document.getElementById('sesCevap').classList.remove('show');if(!hata)toast('Bir şey duyamadım');}};
+  btn.classList.add('dinliyor');sesCevapGoster('Dinliyorum…',true);
+  try{tanima.start();}catch(e){btn.classList.remove('dinliyor');tanima=null;yaziIleSor();}
+}
+function sozGonder(t){
+  if(!client||!brokerOk){toast('Sunucuya bağlı değil','err');return;}
+  client.publish(B+'cmd',JSON.stringify({soz:t}),{qos:1});
+  sesCevapGoster('“'+t+'” · gönderildi…',true);
+  clearTimeout(cevapT);cevapT=setTimeout(()=>sesCevapGoster('Cihazdan cevap gelmedi.'),9000);
+}
+function sesCevapGeldi(t){clearTimeout(cevapT);sesCevapGoster(t);konus(t);addLog('Ses: '+t);}
+
+// ── Siri kurulum sihirbazı ──
+function sihirbazAc(){
+  if(!ses){toast('Cihazdan sesli komut ayarları henüz gelmedi','err');return;}
+  if(!ses.siri)sesAyar({siri:true});
+  const u1=sesUrl(), u2=sesUrl()+'-c/raw?poll=1&since=15s';
+  const ad=(a,en)=>'<b>'+a+'</b> <span style="color:#9ca3af">('+en+')</span>';
+  const adimlar=[
+    'iPhone\'da <b>Kestirmeler</b> uygulamasını aç, sağ üstteki <b>+</b>\'ya dokun.',
+    'Arama kutusuna <i>dikte</i> yaz, '+ad('Metni Dikte Et','Dictate Text')+' eylemini ekle. Dil: <b>Türkçe</b>.',
+    'Arama kutusuna <i>URL</i> yaz, '+ad("URL'nin İçeriğini Al",'Get Contents of URL')+' ekle. Adres yerine bunu yapıştır:'+kopyaKutu(u1)+
+      '<div class="eylem">Eylemdeki <b>›</b> okuna dokun:<br>• Yöntem: <b>POST</b><br>• İstek Gövdesi: <b>Dosya</b> (File)<br>• Dosya: <b>Dikte Edilen Metin</b> (Dictated Text)</div>',
+    ad('Bekle','Wait')+' eylemini ekle, süreyi <b>2 saniye</b> yap.',
+    'Bir '+ad("URL'nin İçeriğini Al",'Get Contents of URL')+' daha ekle, adresi:'+kopyaKutu(u2)+'<div class="eylem">Bu sefer ayarlara dokunma (GET kalsın).</div>',
+    ad('Metni Seslendir','Speak Text')+' eylemini ekle.',
+    'En üstte kısayolun adına dokun, <b>Klima</b> yaz → <b>Bitti</b>.'];
+  let h='<p class="not" style="margin:0 0 14px">Bir kez yapılır, 2–3 dakika sürer. Bitince: <b>“Hey Siri, Klima”</b> de, bip sesinden sonra komutunu söyle — ör. <i>“24 dereceye ayarla”</i>.</p>';
+  h+=adimlar.map((a,i)=>'<div class="adim"><div class="adim-no">'+(i+1)+'</div><div class="adim-ic">'+a+'</div></div>').join('');
+  h+='<div class="alt-baslik">Test et</div><p class="not" style="margin-top:0">Kısayolun yapacağı şeyin aynısını buradan dene:</p>'+
+     '<div class="row2"><input class="inp" id="sesTestInp" value="klima açık mı"><button class="btn" style="margin:0" onclick="sesTest()">Dene</button></div>'+
+     '<div class="test-sonuc" id="sesTestSonuc"></div>';
+  h+='<div class="alt-baslik">Daha da kolay: tek cümlelik kısayollar</div>'+
+     '<p class="not" style="margin-top:0">Sık kullandığın bir komut için kısayolun adını o cümle yap (ör. <b>Klimayı aç</b>) ve içine sadece '+
+     ad("URL'nin İçeriğini Al",'Get Contents of URL')+' ekleyip aşağıdaki adresi yapıştır. Sonra “Hey Siri, klimayı aç” demen yeterli.</p>'+
+     ['Klimayı aç','Klimayı kapat','1 saat sonra kapat','24 derece yap'].map(t=>'<p class="not" style="margin:8px 0 0"><b>'+t+'</b></p>'+
+       kopyaKutu(u1+'/publish?message='+encodeURIComponent(t.toLowerCase()))).join('');
+  h+='<p class="not" style="margin-top:14px">Android: Siri yok; uygulamadaki 🎤 butonu Google\'ın ses tanımasıyla çalışır.</p>';
+  document.getElementById('sihirbazIc').innerHTML=h;
+  document.getElementById('sihirbazBg').classList.add('open');
+}
+function sihirbazKapat(){document.getElementById('sihirbazBg').classList.remove('open');}
+async function sesTest(){
+  const t=document.getElementById('sesTestInp').value.trim(), e=document.getElementById('sesTestSonuc');
+  if(!t)return;
+  e.className='test-sonuc show';e.textContent='Gönderiliyor…';
+  try{
+    if(!ses.bagli){e.textContent='Cihaz henüz Siri kanalına bağlanmadı, birkaç saniye bekleyip tekrar dene.';return;}
+    const r1=await fetch(sesUrl(),{method:'POST',body:t});
+    if(!r1.ok)throw new Error('gönderim '+r1.status);
+    e.textContent='Gönderildi, cevap bekleniyor…';
+    for(let i=0;i<5;i++){
+      await new Promise(r=>setTimeout(r,1500));
+      const txt=(await (await fetch(sesUrl()+'-c/raw?poll=1&since=15s')).text()).trim();
+      if(txt){const c=txt.split('\n').pop();e.innerHTML='✅ <b>Çalışıyor.</b> Siri şunu okuyacak:<br>“'+esc(c)+'”';return;}
+    }
+    e.textContent='Cevap gelmedi. Cihaz çevrimiçi mi? Sistem → Olay Kaydı\'na bak.';
+  }catch(x){e.textContent='Hata: '+x.message+' — internet bağlantını kontrol et.';}
+}
+
+// ── Başlangıç ──
+renderCaps();renderAll();renderSchedules();renderConn();renderSes();
+</script>
+</body>
+</html>
